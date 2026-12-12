@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Kimyo</title>
+<meta name="claude:search" content="Kimyo: oʻzbek tilidagi veb-ilova. Kislota-asos titrlash konsentratsiyasini hisoblaydi va eritma tayyorlash uchun kerakli modda massasini topadi. Molyar massa formula tahlilchisi bilan hisoblanadi. Koʻk-oq oʻquv laboratoriya kalkulyatori.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--tx:#14213d;--mut:#5b6b82;--pr:#1d5fd1;--prt:#fff;--bd:#d5deea;--ok:#e6f6ec;--okb:#2f9e5b;--wn:#fff4d6;--er:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1624;--card:#182236;--tx:#e8eefb;--mut:#9fb0cb;--pr:#5b95f5;--prt:#0b1220;--bd:#2c3a55;--ok:#12301f;--okb:#3fb36f;--wn:#3a3115;--er:#3d1c1c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1624;--card:#182236;--tx:#e8eefb;--mut:#9fb0cb;--pr:#5b95f5;--prt:#0b1220;--bd:#2c3a55;--ok:#12301f;--okb:#3fb36f;--wn:#3a3115;--er:#3d1c1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:3.2rem;margin:.6em 0 .1em;text-align:center;color:var(--pr);letter-spacing:1px}h2{font-size:1.3rem;margin:.2em 0 .6em}
+.sub{text-align:center;color:var(--mut);margin-bottom:1.5em}
+.btn{display:block;width:100%;padding:16px;margin:10px 0;border:0;border-radius:12px;background:var(--pr);color:var(--prt);font-size:1.05rem;font-weight:600;cursor:pointer;text-align:center}
+.btn.s{background:var(--card);color:var(--pr);border:1.5px solid var(--pr)}.btn.sm{display:inline-block;width:auto;padding:10px 14px;font-size:.9rem;margin:4px 6px 4px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+input,select{width:100%;padding:13px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:1rem}
+.msg{padding:12px;border-radius:10px;margin:10px 0;font-size:.92rem}.er{background:var(--er)}.wn{background:var(--wn)}
+.res{background:var(--ok);border:2px solid var(--okb);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
+.res p{margin:4px 0}.fin{font-size:1.2rem;font-weight:700;margin-top:10px!important}.note{font-size:.82rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1px solid var(--bd);padding:6px;text-align:left}
+.back{background:none;border:0;color:var(--pr);font-size:1rem;padding:8px 0;cursor:pointer}
+.hi{display:flex;gap:8px}.hi>*{flex:1}
+@media print{.back,.btn,.no{display:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const AT={H:1.008,Li:6.94,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,K:39.098,Ca:40.078,Cr:51.996,Mn:54.938,Fe:55.845,Ni:58.693,Cu:63.546,Zn:65.38,Br:79.904,Ag:107.868,I:126.904,Ba:137.327,Pb:207.2};
+// ---- Formula tahlilchisi ----
+function mass(str){let i=0;const cnt=()=>{let d='';while(/\d/.test(str[i]||'')){d+=str[i++]}return d?+d:1};
+function grp(){let t=0;while(i<str.length){const ch=str[i];if(ch==='('){i++;const g=grp();if(str[i]!==')')throw new Error("Qavs yopilmagan");i++;t+=g*cnt()}else if(ch===')')return t;else if(/[A-Z]/.test(ch)){let e=ch;i++;if(/[a-z]/.test(str[i]||'')){e+=str[i++]}if(!(e in AT))throw new Error("Nomaʼlum element: "+e);t+=AT[e]*cnt()}else throw new Error("Notoʻgʻri belgi: "+ch)}return t}
+const r=grp();if(i<str.length)throw new Error("Ortiqcha yopuvchi qavs");return r}
+function parseF(s){s=(s||'').replace(/\s/g,'');if(!s)throw new Error("Formula kiritilmadi");let t=0;for(const p of s.split(/[·*.]/)){const m=p.match(/^(\d+)?(.+)$/);if(!m)throw new Error("Notoʻgʻri formula");t+=(m[1]?+m[1]:1)*mass(m[2])}return t}
+// ---- Maʼlumotlar bazasi ----
+const ACIDS=[
+{f:"HCl",n:"Xlorid kislota",p:1,s:"NaCl"},{f:"HNO3",n:"Nitrat kislota",p:1,s:"NaNO3"},
+{f:"H2SO4",n:"Sulfat kislota",p:2,s:"Na2SO4"},
+{f:"H3PO4",n:"Fosfat kislota",opts:[{p:1,s:"NaH2PO4",ind:"metiloranj yoki bromkrezol yashili (pH≈4,7)"},{p:2,s:"Na2HPO4",ind:"timolftalein (pH≈9,8)"},{p:3,s:"Na3PO4",warn:"Uchinchi ekvivalent nuqta (pKa3≈12,3) oddiy indikator bilan aniq kuzatilmaydi; natija taxminiy."}]},
+{f:"CH3COOH",n:"Sirka kislota",p:1,s:"CH3COONa",ind:"fenolftalein (kuchsiz kislota)"},
+{f:"HCOOH",n:"Chumoli kislota",p:1,s:"HCOONa",ind:"fenolftalein (kuchsiz kislota)"},
+{f:"H2C2O4",n:"Oksalat kislota",p:2,s:"Na2C2O4",ind:"fenolftalein"},
+{f:"HBr",n:"Bromid kislota",p:1,s:"NaBr"},{f:"HI",n:"Yodid kislota",p:1,s:"NaI"},{f:"HClO4",n:"Perxlorat kislota",p:1,s:"NaClO4"},
+{f:"H2SO3",n:"Sulfit kislota",p:2,s:"Na2SO3",warn:"Sulfit kislota beqaror (SO2 ajraladi, oksidlanadi); natija ishonchsiz boʻlishi mumkin."},
+{f:"H2CO3",n:"Karbonat kislota",block:"Karbonat kislota faqat CO2 eritmasi sifatida mavjud; uni NaOH bilan aniq titrlash sharti belgilanmagan."},
+{f:"HF",n:"Ftorid kislota",p:1,s:"NaF",warn:"HF juda xavfli; oʻquv laboratoriyasida ishlatilmaydi. Shisha idish zararlanadi. Faqat hisob uchun."},
+{f:"C6H8O7",n:"Limon kislota",p:3,s:"Na3C6H5O7",ind:"fenolftalein (toʻliq neytrallanish)"},
+{f:"C4H6O6",n:"Vino kislota",p:2,s:"Na2C4H4O6",ind:"fenolftalein"},
+{f:"C3H6O3",n:"Sut kislota",p:1,s:"NaC3H5O3",ind:"fenolftalein"},
+{f:"C6H5COOH",n:"Benzoy kislota (C7H6O2)",p:1,s:"C6H5COONa",ind:"fenolftalein",warn:"Suvda kam eriydi; titrlash uchun spirtli yoki isitilgan eritma kerak boʻlishi mumkin."}];
+const BASES=[
+{f:"NaOH",n:"Natriy gidroksid",t:"oh",cat:"Na",c:1,nc:1,q:1},{f:"KOH",n:"Kaliy gidroksid",t:"oh",cat:"K",c:1,nc:1,q:1},
+{f:"LiOH",n:"Litiy gidroksid",t:"oh",cat:"Li",c:1,nc:1,q:1},{f:"Ca(OH)2",n:"Kalsiy gidroksid",t:"oh",cat:"Ca",c:2,nc:1,q:2,warn:"Ca(OH)2 kam eriydi (≈0,02 mol/L); namuna toʻliq erigan boʻlishi shart."},
+{f:"Ba(OH)2",n:"Bariy gidroksid",t:"oh",cat:"Ba",c:2,nc:1,q:2,warn:"Bariy birikmalari zaharli. Faqat hisob uchun."},
+{f:"Mg(OH)2",n:"Magniy gidroksid",block:"Mg(OH)2 suvda deyarli erimaydi; toʻgʻridan-toʻgʻri titrlash mumkin emas (teskari titrlash kerak)."},
+{f:"NH3",n:"Ammiak (suvli eritma)",t:"nh3",cat:"NH4",poly:1,c:1,nc:1,q:1,ind:"metil qizili yoki metiloranj (pH≈5); fenolftalein MOS EMAS"},
+{f:"Na2CO3",n:"Natriy karbonat",t:"co3",cat:"Na",c:1,nc:2,eps:[{q:2,ind:"metiloranj (II ekvivalent nuqta, CO2 ajralishi; yaqinida eritmani qaynatish tavsiya etiladi)"},{q:1,ind:"fenolftalein (I nuqta, HCO3⁻ gacha)",warn:"I ekvivalent nuqta (pH≈8,3) egri oʻtadi, aniqlik past."}]},
+{f:"K2CO3",n:"Kaliy karbonat",t:"co3",cat:"K",c:1,nc:2,eps:[{q:2,ind:"metiloranj (II nuqta, CO2 ajralishi)"},{q:1,ind:"fenolftalein (I nuqta)",warn:"I ekvivalent nuqta aniqligi past."}]}];
+const TA={HCl:{f:"HCl",pa:1,an:"Cl"},H2SO4:{f:"H2SO4",pa:2,an:"SO4",poly:1},HNO3:{f:"HNO3",pa:1,an:"NO3",poly:1}};
+const LAB=`k|HCl|Xlorid kislota (sof HCl)|
+k|HNO3|Nitrat kislota (sof HNO3)|
+k|H2SO4|Sulfat kislota (sof H2SO4)|
+k|H3PO4|Fosfat kislota (sof H3PO4)|
+k|CH3COOH|Sirka kislota (sof)|
+k|HCOOH|Chumoli kislota (sof)|
+k|H2C2O4|Oksalat kislota (suvsiz)|
+k|H2C2O4·2H2O|Oksalat kislota dihidrat|
+k|C6H8O7|Limon kislota (suvsiz)|3
+k|C6H8O7·H2O|Limon kislota monogidrat|
+k|C4H6O6|Vino kislota|
+a|NaOH|Natriy gidroksid|109
+a|KOH|Kaliy gidroksid|112
+a|LiOH|Litiy gidroksid|12.8
+a|Ca(OH)2|Kalsiy gidroksid|0.17
+a|Mg(OH)2|Magniy gidroksid|0.0009
+s|NaCl|Natriy xlorid|36
+s|KCl|Kaliy xlorid|34
+s|Na2CO3|Natriy karbonat (suvsiz)|21.5
+s|Na2CO3·10H2O|Natriy karbonat dekagidrat|21.5
+s|NaHCO3|Natriy gidrokarbonat|9.6
+s|Na2SO4|Natriy sulfat (suvsiz)|19.5
+s|K2SO4|Kaliy sulfat|11.1
+s|CuSO4|Mis(II) sulfat (suvsiz)|20.7
+s|CuSO4·5H2O|Mis(II) sulfat pentagidrat|20.7
+s|FeSO4·7H2O|Temir(II) sulfat geptagidrat|26
+s|FeCl3·6H2O|Temir(III) xlorid geksagidrat|91
+s|MgSO4·7H2O|Magniy sulfat geptagidrat|35
+s|CaCl2·2H2O|Kalsiy xlorid digidrat|74
+s|Na2S2O3·5H2O|Natriy tiosulfat pentagidrat|70
+s|KNO3|Kaliy nitrat|31.6
+s|NaNO3|Natriy nitrat|88
+s|NH4Cl|Ammoniy xlorid|37
+s|NH4NO3|Ammoniy nitrat|192
+s|KAl(SO4)2·12H2O|Alyuminiy-kaliy achchiqtosh|5.9
+s|KI|Kaliy yodid|144
+o|C6H12O6|Glyukoza|91
+o|C12H22O11|Saxaroza|200
+o|C3H8O3|Glitserin|
+o|CH4N2O|Karbamid (mochevina)|108
+b|H2O|Distillangan suv|`.split("\n").map(l=>{const [g,f,n,s]=l.split("|");return{g,f,n,s:s?+s:null}});
+const GN={k:"Kislotalar",a:"Asoslar",s:"Tuzlar",o:"Organik moddalar",b:"Boshqa moddalar"};
+// ---- Yordamchi ----
+const $=id=>document.getElementById(id),gcd=(a,b)=>b?gcd(b,a%b):a,co=n=>n>1?n:"";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const SUBS="₀₁₂₃₄₅₆₇₈₉",RX=/([A-Za-z)])(\d+)/g;
+const fm=s=>esc(s).replace(RX,"$1<sub>$2</sub>"),pl=s=>s.replace(RX,(m,a,d)=>a+d.replace(/\d/g,x=>SUBS[x]));
+function sfOf(s){return Math.max(1,s.replace(/^[+-]/,"").replace(".","").replace(/^0+/,"").length)}
+function fmt(x,n){let s=x.toPrecision(n);if(/e/.test(s)){s=Number(s).toFixed(Math.min(20,n+Math.ceil(-Math.log10(x))))}return s}
+function rd(id,lab,E,max){const s=($(id).value||"").trim().replace(",",".");if(!s){E.push(lab+": maydon boʻsh.");return null}
+if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)){E.push(lab+": notoʻgʻri son.");return null}const v=parseFloat(s);
+if(v<0){E.push(lab+": manfiy qiymat qabul qilinmaydi.");return null}if(v===0){E.push(lab+": nol qiymat qabul qilinmaydi.");return null}
+return{v,s,sf:sfOf(s)}}
+// ---- Hisoblash yadrosi ----
+function calcAcid(vb,cb,vs,p){const nb=cb*vb/1000,na=nb/p;return{nb,na,C:na/(vs/1000)}}
+function saltF(B,A){const g=gcd(B.c,A.pa),x=A.pa/g,y=B.c/g;return{x,s:(B.poly&&x>1?"("+B.cat+")"+x:B.cat+(x>1?x:""))+(A.poly&&y>1?"("+A.an+")"+y:A.an+(y>1?y:""))}}
+function runBase(vA,cA,vs,B,A,q,ep1){const g=gcd(q,A.pa),b=A.pa/g,a=q/g,S=saltF(B,A);let rhs;
+if(B.t==="co3"&&ep1)rhs=co(b)+B.cat+"HCO3 + "+S.s;else{rhs=co(b*B.nc/S.x)+S.s;if(B.t==="oh")rhs+=" + "+co(b*q)+"H2O";if(B.t==="co3")rhs+=" + "+co(b)+"CO2 + "+co(b)+"H2O"}
+const eq=co(b)+B.f+" + "+co(a)+A.f+" → "+rhs,nA=cA*vA/1000,nB=nA*b/a;return{b,a,eq,nA,nB,C:nB/(vs/1000)}}
+const labMass=(c,vL,M,P)=>c*vL*M*100/P;
+// ---- Holat ----
+let cur=null;const H=()=>{try{return JSON.parse(localStorage.getItem("kimyo_h")||"[]")}catch(e){return[]}};
+function saveH(){if(!cur)return;try{const h=H();h.unshift({t:new Date().toLocaleString("uz"),x:cur.text});localStorage.setItem("kimyo_h",JSON.stringify(h.slice(0,30)));$("sv").textContent="Saqlandi ✓"}catch(e){$("sv").textContent="Saqlab boʻlmadi"}}
+function copyT(t,id){const ok=()=>{$(id).textContent="Nusxalandi ✓"};try{navigator.clipboard.writeText(t).then(ok,()=>fb())}catch(e){fb()}
+function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){$(id).textContent="Nusxalab boʻlmadi"}a.remove()}}
+function show(res){cur=res;const lines=res.lines;res.text=lines.map(pl).join("\n")+"\n"+pl(res.final);
+$("out").innerHTML=(res.warns||[]).map(w=>`<div class="msg wn">⚠ ${fm(w)}</div>`).join("")+`<div class="res">${lines.map(l=>`<p>${fm(l)}</p>`).join("")}<p class="fin">${fm(res.final)}</p><p class="note">${esc(res.note)}</p></div><button class="btn sm s" id="cp">Nusxalash</button><button class="btn sm s" id="sv" onclick="saveH()">Saqlash</button><button class="btn sm s" onclick="calc()">Qayta hisoblash</button>`;
+$("cp").onclick=()=>copyT(res.text,"cp");$("out").scrollIntoView({behavior:"smooth"})}
+function err(E){$("out").innerHTML=E.map(e=>`<div class="msg er">✖ ${esc(e)}</div>`).join("")}
+const NOTE="Natijalar oʻquv va hisoblash maqsadida; professional laboratoriya oʻlchov asboblari oʻrnini bosmaydi.";
+const head=t=>`<button class="back" onclick="go('home')">← Bosh sahifa</button><h2>${t}</h2>`;
+const opt=(a,fn)=>a.map((x,i)=>`<option value="${i}">${fn(x)}</option>`).join("");
+// ---- Sahifalar ----
+const V={};
+V.home=()=>`<h1>Kimyo</h1><p class="sub">Kimyoviy hisob-kitoblar va laboratoriya tayyorgarligi</p>
+<button class="btn" onclick="go('acid')">1. Kislota-asos titrlash hisob-kitobi</button>
+<button class="btn" onclick="go('lab')">2. Laboratoriya tayyorgarligi</button>
+<p class="sub"><a href="#hist" style="color:var(--pr)">Saqlangan hisoblar</a> · <a href="#tests" style="color:var(--pr)">Testlar</a></p>`;
+V.acid=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" onclick="go('acid')" style="background:var(--pr);color:var(--prt)">Kislotani aniqlash</button><button class="btn s" onclick="go('base')">Asosni aniqlash</button></div>
+<div class="card"><label>NaOH hajmi (mL)</label><input id="v1" inputmode="decimal"><label>NaOH molyarligi (mol/L)</label><input id="c1" inputmode="decimal"><label>Kislota namunasi hajmi (mL)</label><input id="v2" inputmode="decimal">
+<label>Namunadagi kislota</label><select id="sel">${opt(ACIDS,a=>pl(a.f)+" — "+a.n)}</select><div id="ep"></div></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
+V.base=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" onclick="go('acid')">Kislotani aniqlash</button><button class="btn s" onclick="go('base')" style="background:var(--pr);color:var(--prt)">Asosni aniqlash</button></div>
+<div class="card"><label>Standart kislota</label><select id="ta">${Object.keys(TA).map(k=>`<option>${k}</option>`).join("")}</select><label>Standart kislota hajmi (mL)</label><input id="v1" inputmode="decimal"><label>Standart kislota molyarligi (mol/L)</label><input id="c1" inputmode="decimal"><label>Asos namunasi hajmi (mL)</label><input id="v2" inputmode="decimal">
+<label>Namunadagi asos</label><select id="sel">${opt(BASES,a=>pl(a.f)+" — "+a.n)}</select><div id="ep"></div></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
+V.lab=()=>head("Laboratoriya tayyorgarligi")+`<div class="card"><label>Modda (nom yoki formula boʻyicha qidiring)</label><input id="q" placeholder="masalan: NaCl, mis, sulfat"><select id="sel" size="6" style="margin-top:8px"></select>
+<label>Konsentratsiya turi</label><select><option>Molyar (mol/L)</option><option disabled>Massa konsentratsiyasi (g/L) — keyingi versiya</option><option disabled>Massa ulushi (%) — keyingi versiya</option></select>
+<label>Kerakli konsentratsiya (mol/L)</label><input id="c1" inputmode="decimal"><label>Eritma hajmi</label><div class="hi"><input id="v1" inputmode="decimal"><select id="u"><option>mL</option><option>L</option></select></div>
+<label>Moddaning tozaligi (%)</label><input id="pu" value="100" inputmode="decimal" list="pl"><datalist id="pl"><option>100</option><option>99</option><option>98</option></datalist></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
+V.hist=()=>head("Saqlangan hisoblar")+(H().map(h=>`<div class="card"><p class="note">${esc(h.t)}</p><pre style="white-space:pre-wrap;margin:0;font:inherit">${esc(h.x)}</pre></div>`).join("")||`<p class="sub">Hozircha boʻsh.</p>`)+`<button class="btn s" onclick="try{localStorage.removeItem('kimyo_h')}catch(e){}go('hist')">Tozalash</button>`;
+V.tests=()=>{const T=[];const t=(n,got,exp,tol)=>T.push([n,got,exp,Math.abs(got-exp)<=tol]);
+t("1. HCl titrlash (mol/L)",calcAcid(10,.1,10,1).C,.1,1e-9);t("2. H2SO4 titrlash",calcAcid(10,.1,5,2).C,.1,1e-9);t("3. Limon kislota",calcAcid(15,.1,5,3).C,.1,1e-9);
+t("4. NaCl 0,1 M, 250 mL (g)",labMass(.1,.25,parseF("NaCl"),100),1.461,.0005);t("5. CuSO4·5H2O 0,1 M, 100 mL (g)",labMass(.1,.1,parseF("CuSO4·5H2O"),100),2.497,.001);
+t("6. Na2CO3 (II nuqta) / HCl",runBase(20,.1,10,BASES[7],TA.HCl,2).C,.1,1e-9);t("7. Ca(OH)2 / HCl",runBase(20,.1,10,BASES[3],TA.HCl,2).C,.1,1e-9);
+t("M(H2SO4)",parseF("H2SO4"),98.07,.02);t("M(Al2(SO4)3)",parseF("Al2(SO4)3"),342.13,.02);t("M(KAl(SO4)2·12H2O)",parseF("KAl(SO4)2·12H2O"),474.37,.02);
+let bad=0;try{parseF("Xx2")}catch(e){bad++}try{parseF("Ca(OH")}catch(e){bad++}t("Notoʻgʻri formulalar rad etiladi",bad,2,0);
+return head("Testlar")+`<table>${T.map(r=>`<tr><td>${fm(r[0])}</td><td>${(+r[1]).toFixed(4)}</td><td>${r[2]}</td><td>${r[3]?"✅":"❌"}</td></tr>`).join("")}</table><p class="note">Qoʻlda tekshirilgan: boʻsh maydon, manfiy qiymat, vergulli kasr (0,1), gidratlar, navigatsiya.</p>`};
+// ---- Navigatsiya ----
+function go(v){location.hash=v;render()}
+function render(){const v=(location.hash||"#home").slice(1);cur=null;$("app").innerHTML=(V[v]||V.home)();init(v);window.scrollTo(0,0)}
+function init(v){const s=$("sel");if(v==="acid"||v==="base"){s.onchange=epUI;epUI()}if(v==="lab"){$("q").oninput=fill;fill()}}
+function epUI(){const v=location.hash.slice(1),o=v==="acid"?ACIDS[$("sel").value]:BASES[$("sel").value],ops=v==="acid"?o.opts:o.eps;
+$("ep").innerHTML=ops?`<label>${v==="acid"?"Titrlanadigan ekvivalent nuqta":"Yakuniy (ekvivalent) nuqta"}</label><select id="eps">${ops.map((x,i)=>`<option value="${i}">${v==="acid"?x.p+"-nuqta ("+pl(x.s)+" gacha)":x.q===2?"II nuqta: CO2 ajralishigacha":"I nuqta: HCO3⁻ gacha"}</option>`).join("")}</select>`:""}
+function fill(){const q=$("q").value.trim().toLowerCase(),s=$("sel");let h="";for(const g in GN){const a=LAB.filter(m=>m.g===g&&(!q||m.f.toLowerCase().includes(q)||pl(m.f).toLowerCase().includes(q)||m.n.toLowerCase().includes(q)));
+if(a.length)h+=`<optgroup label="${GN[g]}">${a.map(m=>`<option value="${LAB.indexOf(m)}">${pl(m.f)} — ${m.n}</option>`).join("")}</optgroup>`}
+s.innerHTML=h||"<option disabled>Topilmadi</option>";if(s.options.length&&s.options[0].value!=="")s.selectedIndex=0}
+function calc(){const v=location.hash.slice(1),E=[];
+if(v==="lab")return calcLab(E);
+const a=rd("v1",v==="acid"?"NaOH hajmi":"Standart kislota hajmi",E),m=rd("c1","Molyarlik",E),c=rd("v2","Namuna hajmi",E);if(E.length)return err(E);
+const W=[];[a,c].forEach(x=>{if(x.v>1000)W.push("Hajm 1000 mL dan katta — qiymatni tekshiring.")});if(m.v>20)W.push("Molyarlik 20 mol/L dan katta — fizik jihatdan mumkin emas.");
+const sf=Math.min(a.sf,m.sf,c.sf),i=+$("sel").value,ei=$("eps")?+$("eps").value:0;
+if(v==="acid"){const A=ACIDS[i];if(A.block)return err([A.block]);const o=A.opts?{...A,...A.opts[ei]}:A;if(o.warn)W.push(o.warn);if(o.ind)W.push("Indikator: "+o.ind+".");
+const r=calcAcid(a.v,m.v,c.v,o.p);const eq=o.p===1?A.f+" + NaOH → "+o.s+" + H2O":A.f+" + "+o.p+"NaOH → "+o.s+" + "+o.p+"H2O";
+show({warns:W,note:NOTE,lines:[`Kislota: ${A.n} (${A.f})`,`Asosligi / titrlangan protonlar: ${o.p}`,`Reaksiya: ${eq}`,`Nisbat n(${A.f}) : n(NaOH) = 1 : ${o.p}`,
+`n(NaOH) = C × V = ${m.s} × ${a.v/1000} = ${fmt(r.nb,sf)} mol`,`n(${A.f}) = n(NaOH) × 1/${o.p} = ${fmt(r.na,sf)} mol`,`C(${A.f}) = n / V = ${fmt(r.na,sf)} / ${c.v/1000} L`],final:`C(${A.f}) = ${fmt(r.C,sf)} mol/L`})}
+else{const B=BASES[i];if(B.block)return err([B.block]);const A=TA[$("ta").value],e=B.eps?B.eps[ei]:B,q=e.q||B.q;
+if(A.f==="H2SO4"&&B.f==="Ca(OH)2")return err(["H2SO4 + Ca(OH)2: CaSO4 choʻkmasi hosil boʻladi; ekvivalent nuqta aniq emas. HCl yoki HNO3 tanlang."]);
+if(A.f==="H2SO4"&&B.f==="Ba(OH)2")return err(["H2SO4 + Ba(OH)2: BaSO4 choʻkadi; bu juftlik mos emas. HCl yoki HNO3 tanlang."]);
+if(B.warn)W.push(B.warn);if(e.warn)W.push(e.warn);if(B.ind||e.ind)W.push("Indikator: "+(e.ind||B.ind)+".");
+const r=runBase(a.v,m.v,c.v,B,A,q,B.t==="co3"&&q===1);
+show({warns:W,note:NOTE,lines:[`Asos: ${B.n} (${B.f})`,`Reaksiya: ${r.eq}`,`Nisbat n(${B.f}) : n(${A.f}) = ${r.b} : ${r.a}`,
+`n(${A.f}) = C × V = ${m.s} × ${a.v/1000} = ${fmt(r.nA,sf)} mol`,`n(${B.f}) = n(${A.f}) × ${r.b}/${r.a} = ${fmt(r.nB,sf)} mol`,`C(${B.f}) = n / V = ${fmt(r.nB,sf)} / ${c.v/1000} L`],final:`C(${B.f}) = ${fmt(r.C,sf)} mol/L`})}}
+function calcLab(E){const c=rd("c1","Konsentratsiya",E),vv=rd("v1","Hajm",E),P=rd("pu","Tozalik",E);
+const m=LAB[+$("sel").value];if(!m)E.push("Modda tanlanmagan.");if(P&&P.v>100)E.push("Tozalik 100% dan oshmasligi kerak.");if(E.length)return err(E);
+if(m.f==="H2O")return err(["Suv erituvchi hisoblanadi; molyar konsentratsiya bilan massasini hisoblash mazmunsiz."]);
+let M;try{M=parseF(m.f)}catch(e){return err([e.message])}
+const L=$("u").value==="L"?vv.v:vv.v/1000,W=[];if(c.v>20)W.push("Konsentratsiya 20 mol/L dan katta — fizik jihatdan mumkin emas.");if(L>20)W.push("Hajm juda katta — qiymatni tekshiring.");
+const n=c.v*L,mt=n*M,mr=mt*100/P.v,sf=4;
+if(m.s){const an=parseF(m.f.split("·")[0]),pm=mt*an/M/(L*1000/100);if(pm>m.s)W.push(`Eruvchanlik chegarasidan oshadi: ≈${fmt(pm,3)} g/100 mL (suvsiz hisobda) > ≈${m.s} g/100 mL (20 °C). Eritma hosil boʻlmasligi mumkin.`)}else if(m.f!=="C3H8O3")W.push("Bu modda uchun eruvchanlik tekshiruvi yoʻq.");
+if(["HCl","HNO3","H2SO4","H3PO4","CH3COOH","HCOOH"].includes(m.f))W.push("Natija — sof moddaning massasi. Tijoriy konsentrlangan eritmadan tayyorlash uchun zichlik va massa ulushi kerak (hozircha qoʻllab-quvvatlanmaydi).");
+const lines=[`Modda: ${m.n}`,`Formula: ${m.f}`,`Molyar massa: ${fmt(M,5)} g/mol`,`Kerakli konsentratsiya: ${c.s} mol/L`,`Eritma hajmi: ${vv.s} ${$("u").value} (${fmt(L*1000,4)} mL)`,`Tozalik: ${P.s}%`,
+`n = C × V = ${c.s} × ${fmt(L,4)} = ${fmt(n,4)} mol`,`m = n × M = ${fmt(n,4)} × ${fmt(M,5)} = ${fmt(mt,sf)} g`,`m(haqiqiy) = m × 100 / P = ${fmt(mt,sf)} × 100 / ${P.s}`];
+show({warns:W,lines,final:`Yakuniy natija: ${fmt(mr,sf)} g ${m.f}`,note:"Hisoblangan massa nazariy qiymatdir. Eritmaning yakuniy hajmi oʻlchov kolbasida belgilangan hajmgacha yetkaziladi. Eritma tayyorlashdan oldin moddaning xavfsizlik maʼlumotlari va eruvchanligini tekshiring. "+NOTE})}
+window.onhashchange=render;render();
+</script>
+</body>
+</html>
