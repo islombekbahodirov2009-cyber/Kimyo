@@ -26,6 +26,52 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1
 .back{background:none;border:0;color:var(--pr);font-size:1rem;padding:8px 0;cursor:pointer}
 .hi{display:flex;gap:8px}.hi>*{flex:1}
 @media print{.back,.btn,.no{display:none!important}}
+
+/* ---- Jamiyat platformasi: yangi vizual qatlam ---- */
+:root{--bg:#f3f7f5;--card:#ffffff;--tx:#17352c;--mut:#647a71;--pr:#16734f;--prt:#ffffff;--bd:#dce8e1;--ok:#e7f5ec;--okb:#389765;--wn:#fff5dc;--er:#fdebea}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101b17;--card:#192923;--tx:#e8f2ec;--mut:#a5b9ad;--pr:#58bd8d;--prt:#102219;--bd:#30463b;--ok:#183627;--okb:#58bd8d;--wn:#3b321b;--er:#402322}}
+:root[data-theme="dark"]{--bg:#101b17;--card:#192923;--tx:#e8f2ec;--mut:#a5b9ad;--pr:#58bd8d;--prt:#102219;--bd:#30463b;--ok:#183627;--okb:#58bd8d;--wn:#3b321b;--er:#402322}
+body{background:radial-gradient(ellipse at 85% 0%,rgba(40,143,98,.10),transparent 34%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;padding:24px 20px 40px}
+.site-header{display:flex;align-items:center;gap:13px;padding:8px 0 24px;border-bottom:1px solid var(--bd)}
+.brand-mark{width:48px;height:48px;border-radius:15px;background:var(--pr);color:white;display:grid;place-items:center;font-size:14px;font-weight:850;letter-spacing:-.7px;box-shadow:0 8px 20px rgba(22,115,79,.18)}
+.brand-name{font-size:1rem;font-weight:800;letter-spacing:-.3px}
+.brand-caption{font-size:.66rem;letter-spacing:2px;color:var(--mut);font-weight:700;margin-top:2px}
+.hero{padding:54px 0 35px}
+.eyebrow{font-size:.7rem;letter-spacing:2px;font-weight:800;color:var(--pr)}
+.hero h1{font-size:clamp(2.25rem,7vw,4.1rem);line-height:1.04;letter-spacing:-2px;text-align:left;color:var(--tx);margin:15px 0 18px}
+.hero h1 span{color:var(--pr)}
+.hero-copy{max-width:560px;color:var(--mut);font-size:1.05rem;line-height:1.8;margin:0}
+.section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.section-card{position:relative;min-height:205px;text-align:left;padding:20px;border:1px solid var(--bd);border-radius:19px;background:var(--card);color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 5px 18px rgba(25,65,46,.045);transition:transform .18s,border-color .18s,box-shadow .18s}
+.section-card:hover{transform:translateY(-3px);border-color:var(--pr);box-shadow:0 12px 28px rgba(25,65,46,.10)}
+.section-number{position:absolute;right:18px;top:17px;color:var(--mut);font-size:.72rem;font-weight:800;letter-spacing:1px}
+.section-icon{width:47px;height:47px;border-radius:14px;background:color-mix(in srgb,var(--pr) 11%,var(--card));color:var(--pr);display:grid;place-items:center;font-size:1.55rem;margin-bottom:22px}
+.section-card strong{font-size:1.05rem;line-height:1.35}
+.section-desc{font-size:.83rem;color:var(--mut);margin-top:7px;line-height:1.5}
+.section-arrow{position:absolute;right:20px;bottom:17px;color:var(--pr);font-size:1.2rem}
+.section-card-primary{background:var(--pr);border-color:var(--pr);color:white}
+.section-card-primary .section-number,.section-card-primary .section-desc,.section-card-primary .section-arrow{color:rgba(255,255,255,.8)}
+.section-card-primary .section-icon{background:rgba(255,255,255,.16);color:white}
+.site-footer{padding:28px 0 5px;color:var(--mut);font-size:.75rem;text-align:center}
+.site-footer span{padding:0 6px;color:var(--pr)}
+.page-heading{padding:20px 0 8px}
+.page-heading h2{font-size:2rem;letter-spacing:-.8px;margin:8px 0 0}
+.page-heading .sub{text-align:left;margin:6px 0 18px}
+.empty-state{margin:25px 0;padding:38px 22px;text-align:center;border:1px solid var(--bd);border-radius:20px;background:var(--card)}
+.empty-icon{width:58px;height:58px;border-radius:18px;margin:0 auto 17px;display:grid;place-items:center;background:color-mix(in srgb,var(--pr) 11%,var(--card));color:var(--pr);font-size:1.8rem}
+.empty-state h3{font-size:1.12rem;margin:0 0 7px}
+.empty-state p{color:var(--mut);margin:0;font-size:.9rem}
+.utility-links{display:flex;gap:10px;margin-top:16px}
+.utility-links .btn{flex:1}
+.btn{border-radius:13px;background:var(--pr);box-shadow:0 5px 12px rgba(22,115,79,.10);transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.btn.s{box-shadow:none}
+.card{border-radius:16px;box-shadow:0 4px 16px rgba(25,65,46,.035)}
+input,select{border-radius:11px}
+.back{font-weight:650}
+@media(max-width:520px){main{padding:16px 15px 30px}.hero{padding:42px 0 28px}.section-grid{grid-template-columns:1fr}.section-card{min-height:165px}.section-icon{margin-bottom:14px}.utility-links{flex-direction:column;gap:2px}}
+
 </style>
 </head>
 <body>
@@ -132,14 +178,24 @@ $("out").innerHTML=(res.warns||[]).map(w=>`<div class="msg wn">⚠ ${fm(w)}</div
 $("cp").onclick=()=>copyT(res.text,"cp");$("out").scrollIntoView({behavior:"smooth"})}
 function err(E){$("out").innerHTML=E.map(e=>`<div class="msg er">✖ ${esc(e)}</div>`).join("")}
 const NOTE="Natijalar oʻquv va hisoblash maqsadida; professional laboratoriya oʻlchov asboblari oʻrnini bosmaydi.";
-const head=t=>`<button class="back" onclick="go('home')">← Bosh sahifa</button><h2>${t}</h2>`;
+const head=t=>`<button class="back" onclick="go('calculations')">← Hisob-kitoblarga qaytish</button><h2>${t}</h2>`;
 const opt=(a,fn)=>a.map((x,i)=>`<option value="${i}">${fn(x)}</option>`).join("");
 // ---- Sahifalar ----
 const V={};
-V.home=()=>`<h1>Kimyo</h1><p class="sub">Kimyoviy hisob-kitoblar va laboratoriya tayyorgarligi</p>
+V.home=()=>`<header class="site-header"><div class="brand-mark">OʻKJ</div><div><div class="brand-name">Oʻzbekiston Kimyogarlar Jamiyati</div><div class="brand-caption">ILM · TAʼLIM · TARAQQIYOT</div></div></header>
+<section class="hero"><div class="eyebrow">KIMYO UCHUN ILMIY VA TAʼLIMIY MAKON</div><h1>Oʻzbekiston<br><span>Kimyogarlar Jamiyati</span></h1><p class="hero-copy">Kimyo fanini oʻrganish, ilmiy izlanish va amaliy hisob-kitoblar uchun yagona raqamli muhit.</p></section>
+<section class="section-grid">
+<button class="section-card" onclick="go('research')"><span class="section-number">01</span><span class="section-icon">⚗</span><strong>Ilmiy tadqiqotlar</strong><span class="section-desc">Izlanishlar va ilmiy loyihalar</span><span class="section-arrow">→</span></button>
+<button class="section-card" onclick="go('resources')"><span class="section-number">02</span><span class="section-icon">▤</span><strong>Ilmiy manbalar</strong><span class="section-desc">Kitoblar, maqolalar va qoʻllanmalar</span><span class="section-arrow">→</span></button>
+<button class="section-card section-card-primary" onclick="go('calculations')"><span class="section-number">03</span><span class="section-icon">∑</span><strong>Hisob-kitoblar</strong><span class="section-desc">Kimyoviy hisoblash vositalari</span><span class="section-arrow">→</span></button>
+</section>
+<footer class="site-footer">Oʻzbekiston Kimyogarlar Jamiyati <span>•</span> Raqamli platforma</footer>`;
+V.research=()=>head("Ilmiy tadqiqotlar")+`<div class="empty-state"><div class="empty-icon">⚗</div><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
+V.resources=()=>head("Ilmiy manbalar")+`<div class="empty-state"><div class="empty-icon">▤</div><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
+V.calculations=()=>`<button class="back" onclick="go('home')">← Bosh sahifa</button><div class="page-heading"><div class="eyebrow">AMALIY VOSITALAR</div><h2>Hisob-kitoblar</h2><p class="sub">Kimyoviy hisoblash va laboratoriya tayyorgarligi</p></div>
 <button class="btn" onclick="go('acid')">1. Kislota-asos titrlash hisob-kitobi</button>
 <button class="btn" onclick="go('lab')">2. Laboratoriya tayyorgarligi</button>
-<p class="sub"><a href="#hist" style="color:var(--pr)">Saqlangan hisoblar</a> · <a href="#tests" style="color:var(--pr)">Testlar</a></p>`;
+<div class="utility-links"><button class="btn s" onclick="go('hist')">Saqlangan hisoblar</button><button class="btn s" onclick="go('tests')">Hisoblash testlari</button></div>`;
 V.acid=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" onclick="go('acid')" style="background:var(--pr);color:var(--prt)">Kislotani aniqlash</button><button class="btn s" onclick="go('base')">Asosni aniqlash</button></div>
 <div class="card"><label>NaOH hajmi (mL)</label><input id="v1" inputmode="decimal"><label>NaOH molyarligi (mol/L)</label><input id="c1" inputmode="decimal"><label>Kislota namunasi hajmi (mL)</label><input id="v2" inputmode="decimal">
 <label>Namunadagi kislota</label><select id="sel">${opt(ACIDS,a=>pl(a.f)+" — "+a.n)}</select><div id="ep"></div></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
