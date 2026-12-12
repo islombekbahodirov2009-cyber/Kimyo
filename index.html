@@ -124,7 +124,7 @@ a|KOH|Kaliy gidroksid|112
 a|LiOH|Litiy gidroksid|12.8
 a|Ca(OH)2|Kalsiy gidroksid|0.17
 a|Mg(OH)2|Magniy gidroksid|0.0009
-s|NaCl|Natriy xlorid|36
+s|AgNO3|Kumush nitrat|216\ns|NaCl|Natriy xlorid|36
 s|KCl|Kaliy xlorid|34
 s|Na2CO3|Natriy karbonat (suvsiz)|21.5
 s|Na2CO3·10H2O|Natriy karbonat dekagidrat|21.5
@@ -195,6 +195,7 @@ V.resources=()=>head("Ilmiy manbalar")+`<div class="empty-state"><div class="emp
 V.calculations=()=>`<button class="back" onclick="go('home')">← Bosh sahifa</button><div class="page-heading"><div class="eyebrow">AMALIY VOSITALAR</div><h2>Hisob-kitoblar</h2><p class="sub">Kimyoviy hisoblash va laboratoriya tayyorgarligi</p></div>
 <button class="btn" onclick="go('acid')">1. Kislota-asos titrlash hisob-kitobi</button>
 <button class="btn" onclick="go('lab')">2. Laboratoriya tayyorgarligi</button>
+<button class="btn" onclick="go('chloride')">3. Xlor miqdori (tuproqli eritmada)</button>
 <div class="utility-links"><button class="btn s" onclick="go('hist')">Saqlangan hisoblar</button><button class="btn s" onclick="go('tests')">Hisoblash testlari</button></div>`;
 V.acid=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" onclick="go('acid')" style="background:var(--pr);color:var(--prt)">Kislotani aniqlash</button><button class="btn s" onclick="go('base')">Asosni aniqlash</button></div>
 <div class="card"><label>NaOH hajmi (mL)</label><input id="v1" inputmode="decimal"><label>NaOH molyarligi (mol/L)</label><input id="c1" inputmode="decimal"><label>Kislota namunasi hajmi (mL)</label><input id="v2" inputmode="decimal">
@@ -202,10 +203,17 @@ V.acid=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" 
 V.base=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" onclick="go('acid')">Kislotani aniqlash</button><button class="btn s" onclick="go('base')" style="background:var(--pr);color:var(--prt)">Asosni aniqlash</button></div>
 <div class="card"><label>Standart kislota</label><select id="ta">${Object.keys(TA).map(k=>`<option>${k}</option>`).join("")}</select><label>Standart kislota hajmi (mL)</label><input id="v1" inputmode="decimal"><label>Standart kislota molyarligi (mol/L)</label><input id="c1" inputmode="decimal"><label>Asos namunasi hajmi (mL)</label><input id="v2" inputmode="decimal">
 <label>Namunadagi asos</label><select id="sel">${opt(BASES,a=>pl(a.f)+" — "+a.n)}</select><div id="ep"></div></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
-V.lab=()=>head("Laboratoriya tayyorgarligi")+`<div class="card"><label>Modda (nom yoki formula boʻyicha qidiring)</label><input id="q" placeholder="masalan: NaCl, mis, sulfat"><select id="sel" size="6" style="margin-top:8px"></select>
-<label>Konsentratsiya turi</label><select><option>Molyar (mol/L)</option><option disabled>Massa konsentratsiyasi (g/L) — keyingi versiya</option><option disabled>Massa ulushi (%) — keyingi versiya</option></select>
-<label>Kerakli konsentratsiya (mol/L)</label><input id="c1" inputmode="decimal"><label>Eritma hajmi</label><div class="hi"><input id="v1" inputmode="decimal"><select id="u"><option>mL</option><option>L</option></select></div>
+V.lab=()=>head("Laboratoriya tayyorgarligi")+`<div class="card"><label>Modda (nom yoki formula boʻyicha qidiring)</label><input id="q" placeholder="masalan: AgNO3, NaCl, sulfat"><select id="sel" size="6" style="margin-top:8px"></select>
+<label>Konsentratsiya turi</label><select id="ctype"><option value="M">Molyarlik (mol/L)</option><option value="N">Normallik (N)</option></select>
+<label id="conclabel">Kerakli konsentratsiya (mol/L)</label><input id="c1" inputmode="decimal"><p class="note" id="nfinfo">Normallik tanlansa, n koeffitsiyenti orqali molyarlikka oʻtkaziladi.</p>
+<label>Eritma hajmi</label><div class="hi"><input id="v1" inputmode="decimal"><select id="u"><option>mL</option><option>L</option></select></div>
 <label>Moddaning tozaligi (%)</label><input id="pu" value="100" inputmode="decimal" list="pl"><datalist id="pl"><option>100</option><option>99</option><option>98</option></datalist></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
+V.chloride=()=>head("Xlor miqdori (tuproqli eritmada)")+`<div class="card"><p class="note">Standart tayyorlash nisbati: 40 g tuproq + 200 mL suv.</p>
+<label>Namuna tayyorlash usuli</label><select id="filtration"><option value="unfiltered">Filtrlamasdan (hisobiy hajm: 215,1 mL)</option><option value="filtered">Filtrlab (hisobiy hajm: 250 mL)</option></select>
+<label>Titrlash uchun olingan namuna hajmi (mL)</label><input id="aliquot" inputmode="decimal" placeholder="Masalan: 10">
+<label>AgNO3 eritmasining molyarligi (mol/L)</label><input id="agc" inputmode="decimal" placeholder="Masalan: 0,0100">
+<label>Sarflangan AgNO3 eritmasi hajmi (mL)</label><input id="agv" inputmode="decimal" placeholder="Masalan: 2,50"></div>
+<button class="btn" onclick="calcChloride()">Xlor miqdorini hisoblash</button><div id="out"></div>`;
 V.hist=()=>head("Saqlangan hisoblar")+(H().map(h=>`<div class="card"><p class="note">${esc(h.t)}</p><pre style="white-space:pre-wrap;margin:0;font:inherit">${esc(h.x)}</pre></div>`).join("")||`<p class="sub">Hozircha boʻsh.</p>`)+`<button class="btn s" onclick="try{localStorage.removeItem('kimyo_h')}catch(e){}go('hist')">Tozalash</button>`;
 V.tests=()=>{const T=[];const t=(n,got,exp,tol)=>T.push([n,got,exp,Math.abs(got-exp)<=tol]);
 t("1. HCl titrlash (mol/L)",calcAcid(10,.1,10,1).C,.1,1e-9);t("2. H2SO4 titrlash",calcAcid(10,.1,5,2).C,.1,1e-9);t("3. Limon kislota",calcAcid(15,.1,5,3).C,.1,1e-9);
@@ -217,9 +225,15 @@ return head("Testlar")+`<table>${T.map(r=>`<tr><td>${fm(r[0])}</td><td>${(+r[1])
 // ---- Navigatsiya ----
 function go(v){location.hash=v;render()}
 function render(){const v=(location.hash||"#home").slice(1);cur=null;$("app").innerHTML=(V[v]||V.home)();init(v);window.scrollTo(0,0)}
-function init(v){const s=$("sel");if(v==="acid"||v==="base"){s.onchange=epUI;epUI()}if(v==="lab"){$("q").oninput=fill;fill()}}
+function init(v){const s=$("sel");if(v==="acid"||v==="base"){s.onchange=epUI;epUI()}if(v==="lab"){$("q").oninput=fill;fill();$("ctype").onchange=updateConcentrationLabel;$("sel").onchange=updateNormalityInfo;updateConcentrationLabel();updateNormalityInfo()}}
 function epUI(){const v=location.hash.slice(1),o=v==="acid"?ACIDS[$("sel").value]:BASES[$("sel").value],ops=v==="acid"?o.opts:o.eps;
 $("ep").innerHTML=ops?`<label>${v==="acid"?"Titrlanadigan ekvivalent nuqta":"Yakuniy (ekvivalent) nuqta"}</label><select id="eps">${ops.map((x,i)=>`<option value="${i}">${v==="acid"?x.p+"-nuqta ("+pl(x.s)+" gacha)":x.q===2?"II nuqta: CO2 ajralishigacha":"I nuqta: HCO3⁻ gacha"}</option>`).join("")}</select>`:""}
+// ---- Normallik va ekvivalentlik koeffitsiyenti ----
+const NF_ACID={"HCl":1,"HNO3":1,"H2SO4":2,"H3PO4":3,"CH3COOH":1,"HCOOH":1,"H2C2O4":2,"HBr":1,"HI":1,"HClO4":1,"H2SO3":2,"HF":1,"C6H8O7":3,"C4H6O6":2,"C3H6O3":1};
+const NF_SALT={"AgNO3":1,"NaCl":1,"KCl":1,"Na2CO3":2,"Na2CO3·10H2O":2,"NaHCO3":1,"Na2SO4":2,"K2SO4":2,"CuSO4":1,"CuSO4·5H2O":1,"FeSO4·7H2O":1,"FeCl3·6H2O":3,"MgSO4·7H2O":1,"CaCl2·2H2O":2,"Na2S2O3·5H2O":2,"KNO3":1,"NaNO3":1,"NH4Cl":1,"NH4NO3":1,"KAl(SO4)2·12H2O":4,"KI":1};
+function nFactor(m){if(!m)return null;if(m.g==="k")return NF_ACID[m.f]||null;if(m.g==="a"){if(m.f==="NH3")return 1;const z=m.f.match(/\(OH\)(\d*)|OH(\d*)/);return z?+(z[1]||z[2]||1):null}if(m.g==="s")return NF_SALT[m.f]||null;return null}
+function updateConcentrationLabel(){const n=$("ctype").value==="N";$("conclabel").textContent=n?"Kerakli normallik (N)":"Kerakli konsentratsiya (mol/L)";updateNormalityInfo()}
+function updateNormalityInfo(){const m=LAB[+$("sel").value],nf=nFactor(m),isN=$("ctype").value==="N";$("nfinfo").textContent=isN?(nf?`Tanlangan modda uchun n = ${nf}. Molyarlik = normallik / ${nf}.`:"Bu modda uchun n koeffitsiyenti belgilanmagan; molyarlik rejimini tanlang."):"Molyarlik toʻgʻridan-toʻgʻri ishlatiladi."}
 function fill(){const q=$("q").value.trim().toLowerCase(),s=$("sel");let h="";for(const g in GN){const a=LAB.filter(m=>m.g===g&&(!q||m.f.toLowerCase().includes(q)||pl(m.f).toLowerCase().includes(q)||m.n.toLowerCase().includes(q)));
 if(a.length)h+=`<optgroup label="${GN[g]}">${a.map(m=>`<option value="${LAB.indexOf(m)}">${pl(m.f)} — ${m.n}</option>`).join("")}</optgroup>`}
 s.innerHTML=h||"<option disabled>Topilmadi</option>";if(s.options.length&&s.options[0].value!=="")s.selectedIndex=0}
@@ -243,13 +257,26 @@ function calcLab(E){const c=rd("c1","Konsentratsiya",E),vv=rd("v1","Hajm",E),P=r
 const m=LAB[+$("sel").value];if(!m)E.push("Modda tanlanmagan.");if(P&&P.v>100)E.push("Tozalik 100% dan oshmasligi kerak.");if(E.length)return err(E);
 if(m.f==="H2O")return err(["Suv erituvchi hisoblanadi; molyar konsentratsiya bilan massasini hisoblash mazmunsiz."]);
 let M;try{M=parseF(m.f)}catch(e){return err([e.message])}
-const L=$("u").value==="L"?vv.v:vv.v/1000,W=[];if(c.v>20)W.push("Konsentratsiya 20 mol/L dan katta — fizik jihatdan mumkin emas.");if(L>20)W.push("Hajm juda katta — qiymatni tekshiring.");
-const n=c.v*L,mt=n*M,mr=mt*100/P.v,sf=4;
+const isN=$("ctype").value==="N",nf=nFactor(m);if(isN&&!nf)return err(["Tanlangan modda uchun normallikni molyarlikka oʻtkazish koeffitsiyenti (n) belgilanmagan. Molyarlik rejimini tanlang."]);
+const molarity=isN?c.v/nf:c.v,L=$("u").value==="L"?vv.v:vv.v/1000,W=[];
+if(molarity>20)W.push("Molyarlik 20 mol/L dan katta — qiymatni tekshiring.");if(L>20)W.push("Hajm juda katta — qiymatni tekshiring.");
+const amount=molarity*L,mt=amount*M,mr=mt*100/P.v,sf=4;
 if(m.s){const an=parseF(m.f.split("·")[0]),pm=mt*an/M/(L*1000/100);if(pm>m.s)W.push(`Eruvchanlik chegarasidan oshadi: ≈${fmt(pm,3)} g/100 mL (suvsiz hisobda) > ≈${m.s} g/100 mL (20 °C). Eritma hosil boʻlmasligi mumkin.`)}else if(m.f!=="C3H8O3")W.push("Bu modda uchun eruvchanlik tekshiruvi yoʻq.");
 if(["HCl","HNO3","H2SO4","H3PO4","CH3COOH","HCOOH"].includes(m.f))W.push("Natija — sof moddaning massasi. Tijoriy konsentrlangan eritmadan tayyorlash uchun zichlik va massa ulushi kerak (hozircha qoʻllab-quvvatlanmaydi).");
-const lines=[`Modda: ${m.n}`,`Formula: ${m.f}`,`Molyar massa: ${fmt(M,5)} g/mol`,`Kerakli konsentratsiya: ${c.s} mol/L`,`Eritma hajmi: ${vv.s} ${$("u").value} (${fmt(L*1000,4)} mL)`,`Tozalik: ${P.s}%`,
-`n = C × V = ${c.s} × ${fmt(L,4)} = ${fmt(n,4)} mol`,`m = n × M = ${fmt(n,4)} × ${fmt(M,5)} = ${fmt(mt,sf)} g`,`m(haqiqiy) = m × 100 / P = ${fmt(mt,sf)} × 100 / ${P.s}`];
+const lines=[`Modda: ${m.n}`,`Formula: ${m.f}`,`Molyar massa: ${fmt(M,5)} g/mol`,
+...(isN?[`Kiritilgan normallik: ${c.s} N`,`Ekvivalentlik koeffitsiyenti: n = ${nf}`,`C(M) = C(N) / n = ${c.s} / ${nf} = ${fmt(molarity,5)} mol/L`]:[`Kiritilgan molyarlik: ${c.s} mol/L`]),
+`Eritma hajmi: ${vv.s} ${$("u").value} (${fmt(L*1000,4)} mL)`,`Tozalik: ${P.s}%`,`n(modda) = C(M) × V = ${fmt(molarity,5)} × ${fmt(L,4)} = ${fmt(amount,4)} mol`,`m = n × M = ${fmt(amount,4)} × ${fmt(M,5)} = ${fmt(mt,sf)} g`,`m(haqiqiy) = m × 100 / P = ${fmt(mt,sf)} × 100 / ${P.s}`];
 show({warns:W,lines,final:`Yakuniy natija: ${fmt(mr,sf)} g ${m.f}`,note:"Hisoblangan massa nazariy qiymatdir. Eritmaning yakuniy hajmi oʻlchov kolbasida belgilangan hajmgacha yetkaziladi. Eritma tayyorlashdan oldin moddaning xavfsizlik maʼlumotlari va eruvchanligini tekshiring. "+NOTE})}
+function calcChloride(){
+ const E=[],a=rd("aliquot","Olingan namuna hajmi",E),c=rd("agc","AgNO3 molyarligi",E),v=rd("agv","Sarflangan AgNO3 hajmi",E);
+ if(E.length)return err(E);
+ const filtered=$("filtration").value==="filtered",total=filtered?250:215.1,soilMass=40;
+ if(a.v>total)return err([`Namuna hajmi boshlangʻich eritma hajmidan (${total} mL) katta boʻlishi mumkin emas.`]);
+ const nAliquot=c.v*(v.v/1000),scale=total/a.v,nTotal=nAliquot*scale,mCl=nTotal*35.45,w=mCl/soilMass*100,W=[];
+ if(!filtered)W.push("Filtrlanmagan suspenziyadan olingan namuna bir jinsli boʻlmasligi mumkin. Tuproq zarrachalari va suyuqlik taqsimoti natijaga taʼsir qilishi sababli xlor miqdori natijasida qoʻshimcha xatolik boʻlishi mumkin.");
+ const lines=[`Tuproq massasi: ${soilMass} g`,`Suv hajmi: 200 mL`,`Namuna tayyorlash: ${filtered?"filtrlangan":"filtrlanmagan"}`,`Hisobiy boshlangʻich hajm: ${fmt(total,4)} mL`,`Titrlash uchun olingan namuna: ${a.s} mL`,`AgNO3 molyarligi: ${c.s} mol/L`,`Sarflangan AgNO3 hajmi: ${v.s} mL`,`n(AgNO3) = C × V = ${c.s} × ${v.v/1000} = ${fmt(nAliquot,6)} mol`,`Ag+ : Cl− = 1 : 1`,`Umumiy eritmaga oʻtkazish koeffitsiyenti: ${total} / ${a.s} = ${fmt(scale,5)}`,`40 g tuproqdagi jami n(Cl−): ${fmt(nTotal,6)} mol`,`m(Cl−) = n × M = ${fmt(nTotal,6)} × 35,45 = ${fmt(mCl,5)} g`];
+ show({warns:W,lines,final:`Xlorning massa ulushi = ${fmt(w,4)} %`,note:"Hisob 40 g tuproq namunasiga nisbatan bajarildi. Hisobda Ag+ va Cl− 1:1 mol nisbatda reaksiyaga kirishadi. "+NOTE})
+}
 window.onhashchange=render;render();
 </script>
 </body>
