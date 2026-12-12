@@ -171,7 +171,7 @@ function calc(){const v=location.hash.slice(1),E=[];
 if(v==="lab")return calcLab(E);
 const a=rd("v1",v==="acid"?"NaOH hajmi":"Standart kislota hajmi",E),m=rd("c1","Molyarlik",E),c=rd("v2","Namuna hajmi",E);if(E.length)return err(E);
 const W=[];[a,c].forEach(x=>{if(x.v>1000)W.push("Hajm 1000 mL dan katta — qiymatni tekshiring.")});if(m.v>20)W.push("Molyarlik 20 mol/L dan katta — fizik jihatdan mumkin emas.");
-const sf=Math.min(a.sf,m.sf,c.sf),i=+$("sel").value,ei=$("eps")?+$("eps").value:0;
+const sf=Math.max(4,Math.min(a.sf,m.sf,c.sf)),i=+$("sel").value,ei=$("eps")?+$("eps").value:0;
 if(v==="acid"){const A=ACIDS[i];if(A.block)return err([A.block]);const o=A.opts?{...A,...A.opts[ei]}:A;if(o.warn)W.push(o.warn);if(o.ind)W.push("Indikator: "+o.ind+".");
 const r=calcAcid(a.v,m.v,c.v,o.p);const eq=o.p===1?A.f+" + NaOH → "+o.s+" + H2O":A.f+" + "+o.p+"NaOH → "+o.s+" + "+o.p+"H2O";
 show({warns:W,note:NOTE,lines:[`Kislota: ${A.n} (${A.f})`,`Asosligi / titrlangan protonlar: ${o.p}`,`Reaksiya: ${eq}`,`Nisbat n(${A.f}) : n(NaOH) = 1 : ${o.p}`,
