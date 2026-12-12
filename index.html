@@ -58,6 +58,11 @@ main{max-width:760px;padding:24px 20px 40px}
 .page-heading{padding:20px 0 8px}
 .page-heading h2{font-size:2rem;letter-spacing:-.8px;margin:8px 0 0}
 .page-heading .sub{text-align:left;margin:6px 0 18px}
+.profile-card{padding:22px;margin:14px 0 18px}
+.profile-card h2{font-size:1.45rem;line-height:1.3;margin:9px 0 16px}
+.profile-card h3{font-size:1.04rem;margin:23px 0 8px;color:var(--pr)}
+.profile-card p{line-height:1.8;margin:0 0 14px;color:var(--tx)}
+.profile-card p:last-child{margin-bottom:0}
 .empty-state{margin:25px 0;padding:38px 22px;text-align:center;border:1px solid var(--bd);border-radius:20px;background:var(--card)}
 .empty-icon{width:58px;height:58px;border-radius:18px;margin:0 auto 17px;display:grid;place-items:center;background:color-mix(in srgb,var(--pr) 11%,var(--card));color:var(--pr);font-size:1.8rem}
 .empty-state h3{font-size:1.12rem;margin:0 0 7px}
@@ -184,12 +189,40 @@ const opt=(a,fn)=>a.map((x,i)=>`<option value="${i}">${fn(x)}</option>`).join(""
 const V={};
 V.home=()=>`<header class="site-header"><div class="brand-mark">OʻKJ</div><div><div class="brand-name">Oʻzbekiston Kimyogarlar Jamiyati</div><div class="brand-caption">ILM · TAʼLIM · TARAQQIYOT</div></div></header>
 <section class="hero"><div class="eyebrow">KIMYO UCHUN ILMIY VA TAʼLIMIY MAKON</div><h1>Oʻzbekiston<br><span>Kimyogarlar Jamiyati</span></h1><p class="hero-copy">Kimyo fanini oʻrganish, ilmiy izlanish va amaliy hisob-kitoblar uchun yagona raqamli muhit.</p></section>
+<button class="section-card about-card" onclick="go('about')" style="min-height:112px;margin:0 0 18px;width:100%">
+<span class="section-number">00</span><span class="section-icon">⌂</span>
+<strong>Loyiha va loyiha asoschisi haqida</strong>
+<span class="section-desc">Jamiyatning maqsadi, faoliyati va asoschisi</span><span class="section-arrow">→</span>
+</button>
 <section class="section-grid">
 <button class="section-card" onclick="go('research')"><span class="section-number">01</span><span class="section-icon">⚗</span><strong>Ilmiy tadqiqotlar</strong><span class="section-desc">Izlanishlar va ilmiy loyihalar</span><span class="section-arrow">→</span></button>
 <button class="section-card" onclick="go('resources')"><span class="section-number">02</span><span class="section-icon">▤</span><strong>Ilmiy manbalar</strong><span class="section-desc">Kitoblar, maqolalar va qoʻllanmalar</span><span class="section-arrow">→</span></button>
 <button class="section-card section-card-primary" onclick="go('calculations')"><span class="section-number">03</span><span class="section-icon">∑</span><strong>Hisob-kitoblar</strong><span class="section-desc">Kimyoviy hisoblash vositalari</span><span class="section-arrow">→</span></button>
 </section>
 <footer class="site-footer">Oʻzbekiston Kimyogarlar Jamiyati <span>•</span> Raqamli platforma</footer>`;
+V.about=()=>`<button class="back" onclick="go('home')">← Bosh sahifa</button>
+<div class="page-heading"><div class="eyebrow">LOYIHA VA ASOSCHI</div><h2>Loyiha va loyiha asoschisi haqida</h2></div>
+<article class="card profile-card">
+<div class="eyebrow">LOYIHA</div>
+<h2>Oʻzbekiston Kimyogarlar Jamiyati</h2>
+<p><strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong> — mamlakatimizda kimyo fanini rivojlantirish, kimyogarlar va kimyo sohasiga qiziquvchi yoshlarni birlashtirish, ilmiy hamkorlikni kengaytirish hamda kimyo taʼlimi va ilmiy tadqiqotlarni qoʻllab-quvvatlashga qaratilgan tashabbus.</p>
+<p>Loyihaning asosiy maqsadi Oʻzbekistonda kimyo fanining nufuzini oshirish, soha vakillari oʻrtasida tajriba va bilim almashinuvini rivojlantirish, yosh tadqiqotchilar hamda boʻlajak kimyogarlar uchun yangi imkoniyatlarni ochishdan iborat.</p>
+<p>Jamiyat kimyo fanini nafaqat taʼlim yoʻnalishi, balki mamlakatning ilmiy-texnologik taraqqiyoti, sanoat salohiyati va rivojlanishining muhim tarkibiy qismi sifatida qaraydi.</p>
+</article>
+<article class="card profile-card">
+<div class="eyebrow">LOYIHA ASOSCHISI</div>
+<h2>Ashurali oʻgʻli Andijoniy</h2>
+<p>Ashurali oʻgʻli Andijoniy 2009-yilda Andijon viloyati Shahrixon tumanida tugʻilgan. Hozirda Andijon shahridagi 1-son ixtisoslashtirilgan maktabning 11-sinf oʻquvchisi.</p>
+<p>Uning asosiy ilmiy faoliyati kimyo fani, kimyo taʼlimi va ilmiy-maʼrifiy tashabbuslar bilan bogʻliq. Kimyoning nazariy va amaliy jihatlarini chuqur oʻrganishga intilishi uni fan olimpiadalarida ishtirok etish, taʼlimiy loyihalar yaratish va ilmiy axborotni ommalashtirish yoʻnalishlarida faoliyat olib borishga undagan.</p>
+<h3>Olimpiada va akademik yutuqlari</h3>
+<p>2026-yilda Abu Rayhon Beruniy nomidagi Xalqaro kimyo olimpiadasida (ARBIChO) bronza medalini qoʻlga kiritgan. Shuningdek, Respublika STEM olimpiadasida ikkinchi oʻrinni egallagan. STEM va Asosiy olimpiadaning viloyat bosqichlarida ikki marotaba birinchi oʻrinni qoʻlga kiritgan. Kimyo fanidan Milliy sertifikat sohibi.</p>
+<h3>Loyihalar va tashabbuslar</h3>
+<p>Ashurali oʻgʻli Andijoniy bir nechta ilmiy-maʼrifiy tashabbuslarning asoschisi va tashkilotchisi hisoblanadi.</p>
+<p><strong>«Maʼlumotlar tahlili»</strong> — ilmiy axborot va ommaviy daʼvolarni tahlil qilishga yoʻnaltirilgan loyiha. Uning asosiy maqsadi kundalik hayotda uchraydigan kimyoviy va ilmiy mavzulardagi notoʻgʻri maʼlumotlarni aniqlash, ularni ishonchli manbalar asosida tekshirish hamda ilmiy savodxonlikni oshirishdan iborat.</p>
+<p><strong>«Kimyogar ovozi»</strong> — kimyo fanini keng jamoatchilikka tanishtirish, kimyogarlar faoliyatini yoritish, kimyoning kundalik hayot va jamiyat taraqqiyotidagi ahamiyatini koʻrsatishga qaratilgan ilmiy-maʼrifiy media loyihasi.</p>
+<p><strong>«Jobir ibn Hayyon» olimpiadasi</strong> — kimyo faniga qiziquvchi oʻquvchilarni aniqlash, ularning bilim va koʻnikmalarini rivojlantirish hamda fan olimpiadalari uchun munosib taʼlimiy muhit yaratishga qaratilgan tashabbus.</p>
+<p>Bu esa navbatdagi loyiha — <strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong>.</p>
+</article>`;
 V.research=()=>head("Ilmiy tadqiqotlar")+`<div class="empty-state"><div class="empty-icon">⚗</div><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
 V.resources=()=>head("Ilmiy manbalar")+`<div class="empty-state"><div class="empty-icon">▤</div><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
 V.calculations=()=>`<button class="back" onclick="go('home')">← Bosh sahifa</button><div class="page-heading"><div class="eyebrow">AMALIY VOSITALAR</div><h2>Hisob-kitoblar</h2><p class="sub">Kimyoviy hisoblash va laboratoriya tayyorgarligi</p></div>
