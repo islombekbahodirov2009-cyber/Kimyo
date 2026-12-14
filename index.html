@@ -1,316 +1,159 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="utf-8">
-<title>Kimyo</title>
-<meta name="claude:search" content="Kimyo: oʻzbek tilidagi veb-ilova. Kislota-asos titrlash konsentratsiyasini hisoblaydi va eritma tayyorlash uchun kerakli modda massasini topadi. Molyar massa formula tahlilchisi bilan hisoblanadi. Koʻk-oq oʻquv laboratoriya kalkulyatori.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#f3f6fa;--card:#fff;--tx:#14213d;--mut:#5b6b82;--pr:#1d5fd1;--prt:#fff;--bd:#d5deea;--ok:#e6f6ec;--okb:#2f9e5b;--wn:#fff4d6;--er:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1624;--card:#182236;--tx:#e8eefb;--mut:#9fb0cb;--pr:#5b95f5;--prt:#0b1220;--bd:#2c3a55;--ok:#12301f;--okb:#3fb36f;--wn:#3a3115;--er:#3d1c1c}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1624;--card:#182236;--tx:#e8eefb;--mut:#9fb0cb;--pr:#5b95f5;--prt:#0b1220;--bd:#2c3a55;--ok:#12301f;--okb:#3fb36f;--wn:#3a3115;--er:#3d1c1c}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px}
-h1{font-size:3.2rem;margin:.6em 0 .1em;text-align:center;color:var(--pr);letter-spacing:1px}h2{font-size:1.3rem;margin:.2em 0 .6em}
-.sub{text-align:center;color:var(--mut);margin-bottom:1.5em}
-.btn{display:block;width:100%;padding:16px;margin:10px 0;border:0;border-radius:12px;background:var(--pr);color:var(--prt);font-size:1.05rem;font-weight:600;cursor:pointer;text-align:center}
-.btn.s{background:var(--card);color:var(--pr);border:1.5px solid var(--pr)}.btn.sm{display:inline-block;width:auto;padding:10px 14px;font-size:.9rem;margin:4px 6px 4px 0}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
-label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
-input,select{width:100%;padding:13px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:1rem}
-.msg{padding:12px;border-radius:10px;margin:10px 0;font-size:.92rem}.er{background:var(--er)}.wn{background:var(--wn)}
-.res{background:var(--ok);border:2px solid var(--okb);border-radius:14px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
-.res p{margin:4px 0}.fin{font-size:1.2rem;font-weight:700;margin-top:10px!important}.note{font-size:.82rem;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1px solid var(--bd);padding:6px;text-align:left}
-.back{background:none;border:0;color:var(--pr);font-size:1rem;padding:8px 0;cursor:pointer}
-.hi{display:flex;gap:8px}.hi>*{flex:1}
-@media print{.back,.btn,.no{display:none!important}}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Oʻzbekiston Kimyogarlar Jamiyati</title>
+  <!-- Qidiruv tavsifi (meta description): matni siz tasdiqlagandan keyin qoʻshiladi -->
 
-/* ---- Jamiyat platformasi: yangi vizual qatlam ---- */
-:root{--bg:#f3f7f5;--card:#ffffff;--tx:#17352c;--mut:#647a71;--pr:#16734f;--prt:#ffffff;--bd:#dce8e1;--ok:#e7f5ec;--okb:#389765;--wn:#fff5dc;--er:#fdebea}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101b17;--card:#192923;--tx:#e8f2ec;--mut:#a5b9ad;--pr:#58bd8d;--prt:#102219;--bd:#30463b;--ok:#183627;--okb:#58bd8d;--wn:#3b321b;--er:#402322}}
-:root[data-theme="dark"]{--bg:#101b17;--card:#192923;--tx:#e8f2ec;--mut:#a5b9ad;--pr:#58bd8d;--prt:#102219;--bd:#30463b;--ok:#183627;--okb:#58bd8d;--wn:#3b321b;--er:#402322}
-body{background:radial-gradient(ellipse at 85% 0%,rgba(40,143,98,.10),transparent 34%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:760px;padding:24px 20px 40px}
-.site-header{display:flex;align-items:center;gap:13px;padding:8px 0 24px;border-bottom:1px solid var(--bd)}
-.brand-mark{width:48px;height:48px;border-radius:15px;background:var(--pr);color:white;display:grid;place-items:center;font-size:14px;font-weight:850;letter-spacing:-.7px;box-shadow:0 8px 20px rgba(22,115,79,.18)}
-.brand-name{font-size:1rem;font-weight:800;letter-spacing:-.3px}
-.brand-caption{font-size:.66rem;letter-spacing:2px;color:var(--mut);font-weight:700;margin-top:2px}
-.hero{padding:54px 0 35px}
-.eyebrow{font-size:.7rem;letter-spacing:2px;font-weight:800;color:var(--pr)}
-.hero h1{font-size:clamp(2.25rem,7vw,4.1rem);line-height:1.04;letter-spacing:-2px;text-align:left;color:var(--tx);margin:15px 0 18px}
-.hero h1 span{color:var(--pr)}
-.hero-copy{max-width:560px;color:var(--mut);font-size:1.05rem;line-height:1.8;margin:0}
-.section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.section-card{position:relative;min-height:205px;text-align:left;padding:20px;border:1px solid var(--bd);border-radius:19px;background:var(--card);color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 5px 18px rgba(25,65,46,.045);transition:transform .18s,border-color .18s,box-shadow .18s}
-.section-card:hover{transform:translateY(-3px);border-color:var(--pr);box-shadow:0 12px 28px rgba(25,65,46,.10)}
-.section-number{position:absolute;right:18px;top:17px;color:var(--mut);font-size:.72rem;font-weight:800;letter-spacing:1px}
-.section-icon{width:47px;height:47px;border-radius:14px;background:color-mix(in srgb,var(--pr) 11%,var(--card));color:var(--pr);display:grid;place-items:center;font-size:1.55rem;margin-bottom:22px}
-.section-card strong{font-size:1.05rem;line-height:1.35}
-.section-desc{font-size:.83rem;color:var(--mut);margin-top:7px;line-height:1.5}
-.section-arrow{position:absolute;right:20px;bottom:17px;color:var(--pr);font-size:1.2rem}
-.section-card-primary{background:var(--pr);border-color:var(--pr);color:white}
-.section-card-primary .section-number,.section-card-primary .section-desc,.section-card-primary .section-arrow{color:rgba(255,255,255,.8)}
-.section-card-primary .section-icon{background:rgba(255,255,255,.16);color:white}
-.site-footer{padding:28px 0 5px;color:var(--mut);font-size:.75rem;text-align:center}
-.site-footer span{padding:0 6px;color:var(--pr)}
-.page-heading{padding:20px 0 8px}
-.page-heading h2{font-size:2rem;letter-spacing:-.8px;margin:8px 0 0}
-.page-heading .sub{text-align:left;margin:6px 0 18px}
-.profile-card{padding:22px;margin:14px 0 18px}
-.profile-card h2{font-size:1.45rem;line-height:1.3;margin:9px 0 16px}
-.profile-card h3{font-size:1.04rem;margin:23px 0 8px;color:var(--pr)}
-.profile-card p{line-height:1.8;margin:0 0 14px;color:var(--tx)}
-.profile-card p:last-child{margin-bottom:0}
-.empty-state{margin:25px 0;padding:38px 22px;text-align:center;border:1px solid var(--bd);border-radius:20px;background:var(--card)}
-.empty-icon{width:58px;height:58px;border-radius:18px;margin:0 auto 17px;display:grid;place-items:center;background:color-mix(in srgb,var(--pr) 11%,var(--card));color:var(--pr);font-size:1.8rem}
-.empty-state h3{font-size:1.12rem;margin:0 0 7px}
-.empty-state p{color:var(--mut);margin:0;font-size:.9rem}
-.utility-links{display:flex;gap:10px;margin-top:16px}
-.utility-links .btn{flex:1}
-.btn{border-radius:13px;background:var(--pr);box-shadow:0 5px 12px rgba(22,115,79,.10);transition:transform .15s,filter .15s}
-.btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
-.btn.s{box-shadow:none}
-.card{border-radius:16px;box-shadow:0 4px 16px rgba(25,65,46,.035)}
-input,select{border-radius:11px}
-.back{font-weight:650}
-@media(max-width:520px){main{padding:16px 15px 30px}.hero{padding:42px 0 28px}.section-grid{grid-template-columns:1fr}.section-card{min-height:165px}.section-icon{margin-bottom:14px}.utility-links{flex-direction:column;gap:2px}}
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F2FBF6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A1411" media="(prefers-color-scheme: dark)">
 
-</style>
+  <!-- Saqlangan mavzuni sahifa chizilishidan oldin qoʻyadi (oq chaqnashning oldini oladi) -->
+  <script>
+    try {
+      var t = localStorage.getItem("kimyo_tema");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main id="app"></main>
-<script>
-const AT={H:1.008,Li:6.94,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Na:22.990,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,K:39.098,Ca:40.078,Cr:51.996,Mn:54.938,Fe:55.845,Ni:58.693,Cu:63.546,Zn:65.38,Br:79.904,Ag:107.868,I:126.904,Ba:137.327,Pb:207.2};
-// ---- Formula tahlilchisi ----
-function mass(str){let i=0;const cnt=()=>{let d='';while(/\d/.test(str[i]||'')){d+=str[i++]}return d?+d:1};
-function grp(){let t=0;while(i<str.length){const ch=str[i];if(ch==='('){i++;const g=grp();if(str[i]!==')')throw new Error("Qavs yopilmagan");i++;t+=g*cnt()}else if(ch===')')return t;else if(/[A-Z]/.test(ch)){let e=ch;i++;if(/[a-z]/.test(str[i]||'')){e+=str[i++]}if(!(e in AT))throw new Error("Nomaʼlum element: "+e);t+=AT[e]*cnt()}else throw new Error("Notoʻgʻri belgi: "+ch)}return t}
-const r=grp();if(i<str.length)throw new Error("Ortiqcha yopuvchi qavs");return r}
-function parseF(s){s=(s||'').replace(/\s/g,'');if(!s)throw new Error("Formula kiritilmadi");let t=0;for(const p of s.split(/[·*.]/)){const m=p.match(/^(\d+)?(.+)$/);if(!m)throw new Error("Notoʻgʻri formula");t+=(m[1]?+m[1]:1)*mass(m[2])}return t}
-// ---- Maʼlumotlar bazasi ----
-const ACIDS=[
-{f:"HCl",n:"Xlorid kislota",p:1,s:"NaCl"},{f:"HNO3",n:"Nitrat kislota",p:1,s:"NaNO3"},
-{f:"H2SO4",n:"Sulfat kislota",p:2,s:"Na2SO4"},
-{f:"H3PO4",n:"Fosfat kislota",opts:[{p:1,s:"NaH2PO4",ind:"metiloranj yoki bromkrezol yashili (pH≈4,7)"},{p:2,s:"Na2HPO4",ind:"timolftalein (pH≈9,8)"},{p:3,s:"Na3PO4",warn:"Uchinchi ekvivalent nuqta (pKa3≈12,3) oddiy indikator bilan aniq kuzatilmaydi; natija taxminiy."}]},
-{f:"CH3COOH",n:"Sirka kislota",p:1,s:"CH3COONa",ind:"fenolftalein (kuchsiz kislota)"},
-{f:"HCOOH",n:"Chumoli kislota",p:1,s:"HCOONa",ind:"fenolftalein (kuchsiz kislota)"},
-{f:"H2C2O4",n:"Oksalat kislota",p:2,s:"Na2C2O4",ind:"fenolftalein"},
-{f:"HBr",n:"Bromid kislota",p:1,s:"NaBr"},{f:"HI",n:"Yodid kislota",p:1,s:"NaI"},{f:"HClO4",n:"Perxlorat kislota",p:1,s:"NaClO4"},
-{f:"H2SO3",n:"Sulfit kislota",p:2,s:"Na2SO3",warn:"Sulfit kislota beqaror (SO2 ajraladi, oksidlanadi); natija ishonchsiz boʻlishi mumkin."},
-{f:"H2CO3",n:"Karbonat kislota",block:"Karbonat kislota faqat CO2 eritmasi sifatida mavjud; uni NaOH bilan aniq titrlash sharti belgilanmagan."},
-{f:"HF",n:"Ftorid kislota",p:1,s:"NaF",warn:"HF juda xavfli; oʻquv laboratoriyasida ishlatilmaydi. Shisha idish zararlanadi. Faqat hisob uchun."},
-{f:"C6H8O7",n:"Limon kislota",p:3,s:"Na3C6H5O7",ind:"fenolftalein (toʻliq neytrallanish)"},
-{f:"C4H6O6",n:"Vino kislota",p:2,s:"Na2C4H4O6",ind:"fenolftalein"},
-{f:"C3H6O3",n:"Sut kislota",p:1,s:"NaC3H5O3",ind:"fenolftalein"},
-{f:"C6H5COOH",n:"Benzoy kislota (C7H6O2)",p:1,s:"C6H5COONa",ind:"fenolftalein",warn:"Suvda kam eriydi; titrlash uchun spirtli yoki isitilgan eritma kerak boʻlishi mumkin."}];
-const BASES=[
-{f:"NaOH",n:"Natriy gidroksid",t:"oh",cat:"Na",c:1,nc:1,q:1},{f:"KOH",n:"Kaliy gidroksid",t:"oh",cat:"K",c:1,nc:1,q:1},
-{f:"LiOH",n:"Litiy gidroksid",t:"oh",cat:"Li",c:1,nc:1,q:1},{f:"Ca(OH)2",n:"Kalsiy gidroksid",t:"oh",cat:"Ca",c:2,nc:1,q:2,warn:"Ca(OH)2 kam eriydi (≈0,02 mol/L); namuna toʻliq erigan boʻlishi shart."},
-{f:"Ba(OH)2",n:"Bariy gidroksid",t:"oh",cat:"Ba",c:2,nc:1,q:2,warn:"Bariy birikmalari zaharli. Faqat hisob uchun."},
-{f:"Mg(OH)2",n:"Magniy gidroksid",block:"Mg(OH)2 suvda deyarli erimaydi; toʻgʻridan-toʻgʻri titrlash mumkin emas (teskari titrlash kerak)."},
-{f:"NH3",n:"Ammiak (suvli eritma)",t:"nh3",cat:"NH4",poly:1,c:1,nc:1,q:1,ind:"metil qizili yoki metiloranj (pH≈5); fenolftalein MOS EMAS"},
-{f:"Na2CO3",n:"Natriy karbonat",t:"co3",cat:"Na",c:1,nc:2,eps:[{q:2,ind:"metiloranj (II ekvivalent nuqta, CO2 ajralishi; yaqinida eritmani qaynatish tavsiya etiladi)"},{q:1,ind:"fenolftalein (I nuqta, HCO3⁻ gacha)",warn:"I ekvivalent nuqta (pH≈8,3) egri oʻtadi, aniqlik past."}]},
-{f:"K2CO3",n:"Kaliy karbonat",t:"co3",cat:"K",c:1,nc:2,eps:[{q:2,ind:"metiloranj (II nuqta, CO2 ajralishi)"},{q:1,ind:"fenolftalein (I nuqta)",warn:"I ekvivalent nuqta aniqligi past."}]}];
-const TA={HCl:{f:"HCl",pa:1,an:"Cl"},H2SO4:{f:"H2SO4",pa:2,an:"SO4",poly:1},HNO3:{f:"HNO3",pa:1,an:"NO3",poly:1}};
-const LAB=`k|HCl|Xlorid kislota (sof HCl)|
-k|HNO3|Nitrat kislota (sof HNO3)|
-k|H2SO4|Sulfat kislota (sof H2SO4)|
-k|H3PO4|Fosfat kislota (sof H3PO4)|
-k|CH3COOH|Sirka kislota (sof)|
-k|HCOOH|Chumoli kislota (sof)|
-k|H2C2O4|Oksalat kislota (suvsiz)|
-k|H2C2O4·2H2O|Oksalat kislota dihidrat|
-k|C6H8O7|Limon kislota (suvsiz)|3
-k|C6H8O7·H2O|Limon kislota monogidrat|
-k|C4H6O6|Vino kislota|
-a|NaOH|Natriy gidroksid|109
-a|KOH|Kaliy gidroksid|112
-a|LiOH|Litiy gidroksid|12.8
-a|Ca(OH)2|Kalsiy gidroksid|0.17
-a|Mg(OH)2|Magniy gidroksid|0.0009
-s|AgNO3|Kumush nitrat|216\ns|NaCl|Natriy xlorid|36
-s|KCl|Kaliy xlorid|34
-s|Na2CO3|Natriy karbonat (suvsiz)|21.5
-s|Na2CO3·10H2O|Natriy karbonat dekagidrat|21.5
-s|NaHCO3|Natriy gidrokarbonat|9.6
-s|Na2SO4|Natriy sulfat (suvsiz)|19.5
-s|K2SO4|Kaliy sulfat|11.1
-s|CuSO4|Mis(II) sulfat (suvsiz)|20.7
-s|CuSO4·5H2O|Mis(II) sulfat pentagidrat|20.7
-s|FeSO4·7H2O|Temir(II) sulfat geptagidrat|26
-s|FeCl3·6H2O|Temir(III) xlorid geksagidrat|91
-s|MgSO4·7H2O|Magniy sulfat geptagidrat|35
-s|CaCl2·2H2O|Kalsiy xlorid digidrat|74
-s|Na2S2O3·5H2O|Natriy tiosulfat pentagidrat|70
-s|KNO3|Kaliy nitrat|31.6
-s|NaNO3|Natriy nitrat|88
-s|NH4Cl|Ammoniy xlorid|37
-s|NH4NO3|Ammoniy nitrat|192
-s|KAl(SO4)2·12H2O|Alyuminiy-kaliy achchiqtosh|5.9
-s|KI|Kaliy yodid|144
-o|C6H12O6|Glyukoza|91
-o|C12H22O11|Saxaroza|200
-o|C3H8O3|Glitserin|
-o|CH4N2O|Karbamid (mochevina)|108
-b|H2O|Distillangan suv|`.split("\n").map(l=>{const [g,f,n,s]=l.split("|");return{g,f,n,s:s?+s:null}});
-const GN={k:"Kislotalar",a:"Asoslar",s:"Tuzlar",o:"Organik moddalar",b:"Boshqa moddalar"};
-// ---- Yordamchi ----
-const $=id=>document.getElementById(id),gcd=(a,b)=>b?gcd(b,a%b):a,co=n=>n>1?n:"";
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const SUBS="₀₁₂₃₄₅₆₇₈₉",RX=/([A-Za-z)])(\d+)/g;
-const fm=s=>esc(s).replace(RX,"$1<sub>$2</sub>"),pl=s=>s.replace(RX,(m,a,d)=>a+d.replace(/\d/g,x=>SUBS[x]));
-function sfOf(s){return Math.max(1,s.replace(/^[+-]/,"").replace(".","").replace(/^0+/,"").length)}
-function fmt(x,n){let s=x.toPrecision(n);if(/e/.test(s)){s=Number(s).toFixed(Math.min(20,n+Math.ceil(-Math.log10(x))))}return s}
-function rd(id,lab,E,max){const s=($(id).value||"").trim().replace(",",".");if(!s){E.push(lab+": maydon boʻsh.");return null}
-if(!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)){E.push(lab+": notoʻgʻri son.");return null}const v=parseFloat(s);
-if(v<0){E.push(lab+": manfiy qiymat qabul qilinmaydi.");return null}if(v===0){E.push(lab+": nol qiymat qabul qilinmaydi.");return null}
-return{v,s,sf:sfOf(s)}}
-// ---- Hisoblash yadrosi ----
-function calcAcid(vb,cb,vs,p){const nb=cb*vb/1000,na=nb/p;return{nb,na,C:na/(vs/1000)}}
-function saltF(B,A){const g=gcd(B.c,A.pa),x=A.pa/g,y=B.c/g;return{x,s:(B.poly&&x>1?"("+B.cat+")"+x:B.cat+(x>1?x:""))+(A.poly&&y>1?"("+A.an+")"+y:A.an+(y>1?y:""))}}
-function runBase(vA,cA,vs,B,A,q,ep1){const g=gcd(q,A.pa),b=A.pa/g,a=q/g,S=saltF(B,A);let rhs;
-if(B.t==="co3"&&ep1)rhs=co(b)+B.cat+"HCO3 + "+S.s;else{rhs=co(b*B.nc/S.x)+S.s;if(B.t==="oh")rhs+=" + "+co(b*q)+"H2O";if(B.t==="co3")rhs+=" + "+co(b)+"CO2 + "+co(b)+"H2O"}
-const eq=co(b)+B.f+" + "+co(a)+A.f+" → "+rhs,nA=cA*vA/1000,nB=nA*b/a;return{b,a,eq,nA,nB,C:nB/(vs/1000)}}
-const labMass=(c,vL,M,P)=>c*vL*M*100/P;
-// ---- Holat ----
-let cur=null;const H=()=>{try{return JSON.parse(localStorage.getItem("kimyo_h")||"[]")}catch(e){return[]}};
-function saveH(){if(!cur)return;try{const h=H();h.unshift({t:new Date().toLocaleString("uz"),x:cur.text});localStorage.setItem("kimyo_h",JSON.stringify(h.slice(0,30)));$("sv").textContent="Saqlandi ✓"}catch(e){$("sv").textContent="Saqlab boʻlmadi"}}
-function copyT(t,id){const ok=()=>{$(id).textContent="Nusxalandi ✓"};try{navigator.clipboard.writeText(t).then(ok,()=>fb())}catch(e){fb()}
-function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){$(id).textContent="Nusxalab boʻlmadi"}a.remove()}}
-function show(res){cur=res;const lines=res.lines;res.text=lines.map(pl).join("\n")+"\n"+pl(res.final);
-$("out").innerHTML=(res.warns||[]).map(w=>`<div class="msg wn">⚠ ${fm(w)}</div>`).join("")+`<div class="res">${lines.map(l=>`<p>${fm(l)}</p>`).join("")}<p class="fin">${fm(res.final)}</p><p class="note">${esc(res.note)}</p></div><button class="btn sm s" id="cp">Nusxalash</button><button class="btn sm s" id="sv" onclick="saveH()">Saqlash</button><button class="btn sm s" onclick="calc()">Qayta hisoblash</button>`;
-$("cp").onclick=()=>copyT(res.text,"cp");$("out").scrollIntoView({behavior:"smooth"})}
-function err(E){$("out").innerHTML=E.map(e=>`<div class="msg er">✖ ${esc(e)}</div>`).join("")}
-const NOTE="Natijalar oʻquv va hisoblash maqsadida; professional laboratoriya oʻlchov asboblari oʻrnini bosmaydi.";
-const head=t=>`<button class="back" onclick="go('calculations')">← Hisob-kitoblarga qaytish</button><h2>${t}</h2>`;
-const opt=(a,fn)=>a.map((x,i)=>`<option value="${i}">${fn(x)}</option>`).join("");
-// ---- Sahifalar ----
-const V={};
-V.home=()=>`<header class="site-header"><div class="brand-mark">OʻKJ</div><div><div class="brand-name">Oʻzbekiston Kimyogarlar Jamiyati</div><div class="brand-caption">ILM · TAʼLIM · TARAQQIYOT</div></div></header>
-<section class="hero"><div class="eyebrow">KIMYO UCHUN ILMIY VA TAʼLIMIY MAKON</div><h1>Oʻzbekiston<br><span>Kimyogarlar Jamiyati</span></h1><p class="hero-copy">Kimyo fanini oʻrganish, ilmiy izlanish va amaliy hisob-kitoblar uchun yagona raqamli muhit.</p></section>
-<button class="section-card about-card" onclick="go('about')" style="min-height:112px;margin:0 0 18px;width:100%">
-<span class="section-number">00</span><span class="section-icon">⌂</span>
-<strong>Loyiha va loyiha asoschisi haqida</strong>
-<span class="section-desc">Jamiyatning maqsadi, faoliyati va asoschisi</span><span class="section-arrow">→</span>
-</button>
-<section class="section-grid">
-<button class="section-card" onclick="go('research')"><span class="section-number">01</span><span class="section-icon">⚗</span><strong>Ilmiy tadqiqotlar</strong><span class="section-desc">Izlanishlar va ilmiy loyihalar</span><span class="section-arrow">→</span></button>
-<button class="section-card" onclick="go('resources')"><span class="section-number">02</span><span class="section-icon">▤</span><strong>Ilmiy manbalar</strong><span class="section-desc">Kitoblar, maqolalar va qoʻllanmalar</span><span class="section-arrow">→</span></button>
-<button class="section-card section-card-primary" onclick="go('calculations')"><span class="section-number">03</span><span class="section-icon">∑</span><strong>Hisob-kitoblar</strong><span class="section-desc">Kimyoviy hisoblash vositalari</span><span class="section-arrow">→</span></button>
-</section>
-<footer class="site-footer">Oʻzbekiston Kimyogarlar Jamiyati <span>•</span> Raqamli platforma</footer>`;
-V.about=()=>`<button class="back" onclick="go('home')">← Bosh sahifa</button>
-<div class="page-heading"><div class="eyebrow">LOYIHA VA ASOSCHI</div><h2>Loyiha va loyiha asoschisi haqida</h2></div>
-<article class="card profile-card">
-<div class="eyebrow">LOYIHA</div>
-<h2>Oʻzbekiston Kimyogarlar Jamiyati</h2>
-<p><strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong> — mamlakatimizda kimyo fanini rivojlantirish, kimyogarlar va kimyo sohasiga qiziquvchi yoshlarni birlashtirish, ilmiy hamkorlikni kengaytirish hamda kimyo taʼlimi va ilmiy tadqiqotlarni qoʻllab-quvvatlashga qaratilgan tashabbus.</p>
-<p>Loyihaning asosiy maqsadi Oʻzbekistonda kimyo fanining nufuzini oshirish, soha vakillari oʻrtasida tajriba va bilim almashinuvini rivojlantirish, yosh tadqiqotchilar hamda boʻlajak kimyogarlar uchun yangi imkoniyatlarni ochishdan iborat.</p>
-<p>Jamiyat kimyo fanini nafaqat taʼlim yoʻnalishi, balki mamlakatning ilmiy-texnologik taraqqiyoti, sanoat salohiyati va rivojlanishining muhim tarkibiy qismi sifatida qaraydi.</p>
-</article>
-<article class="card profile-card">
-<div class="eyebrow">LOYIHA ASOSCHISI</div>
-<h2>Ashurali oʻgʻli Andijoniy</h2>
-<p>Ashurali oʻgʻli Andijoniy 2009-yilda Andijon viloyati Shahrixon tumanida tugʻilgan. Hozirda Andijon shahridagi 1-son ixtisoslashtirilgan maktabning 11-sinf oʻquvchisi.</p>
-<p>Uning asosiy ilmiy faoliyati kimyo fani, kimyo taʼlimi va ilmiy-maʼrifiy tashabbuslar bilan bogʻliq. Kimyoning nazariy va amaliy jihatlarini chuqur oʻrganishga intilishi uni fan olimpiadalarida ishtirok etish, taʼlimiy loyihalar yaratish va ilmiy axborotni ommalashtirish yoʻnalishlarida faoliyat olib borishga undagan.</p>
-<h3>Olimpiada va akademik yutuqlari</h3>
-<p>2026-yilda Abu Rayhon Beruniy nomidagi Xalqaro kimyo olimpiadasida (ARBIChO) bronza medalini qoʻlga kiritgan. Shuningdek, Respublika STEM olimpiadasida ikkinchi oʻrinni egallagan. STEM va Asosiy olimpiadaning viloyat bosqichlarida ikki marotaba birinchi oʻrinni qoʻlga kiritgan. Kimyo fanidan Milliy sertifikat sohibi.</p>
-<h3>Loyihalar va tashabbuslar</h3>
-<p>Ashurali oʻgʻli Andijoniy bir nechta ilmiy-maʼrifiy tashabbuslarning asoschisi va tashkilotchisi hisoblanadi.</p>
-<p><strong>«Maʼlumotlar tahlili»</strong> — ilmiy axborot va ommaviy daʼvolarni tahlil qilishga yoʻnaltirilgan loyiha. Uning asosiy maqsadi kundalik hayotda uchraydigan kimyoviy va ilmiy mavzulardagi notoʻgʻri maʼlumotlarni aniqlash, ularni ishonchli manbalar asosida tekshirish hamda ilmiy savodxonlikni oshirishdan iborat.</p>
-<p><strong>«Kimyogar ovozi»</strong> — kimyo fanini keng jamoatchilikka tanishtirish, kimyogarlar faoliyatini yoritish, kimyoning kundalik hayot va jamiyat taraqqiyotidagi ahamiyatini koʻrsatishga qaratilgan ilmiy-maʼrifiy media loyihasi.</p>
-<p><strong>«Jobir ibn Hayyon» olimpiadasi</strong> — kimyo faniga qiziquvchi oʻquvchilarni aniqlash, ularning bilim va koʻnikmalarini rivojlantirish hamda fan olimpiadalari uchun munosib taʼlimiy muhit yaratishga qaratilgan tashabbus.</p>
-<p>Bu esa navbatdagi loyiha — <strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong>.</p>
-</article>`;
-V.research=()=>head("Ilmiy tadqiqotlar")+`<div class="empty-state"><div class="empty-icon">⚗</div><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
-V.resources=()=>head("Ilmiy manbalar")+`<div class="empty-state"><div class="empty-icon">▤</div><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
-V.calculations=()=>`<button class="back" onclick="go('home')">← Bosh sahifa</button><div class="page-heading"><div class="eyebrow">AMALIY VOSITALAR</div><h2>Hisob-kitoblar</h2><p class="sub">Kimyoviy hisoblash va laboratoriya tayyorgarligi</p></div>
-<button class="btn" onclick="go('acid')">1. Kislota-asos titrlash hisob-kitobi</button>
-<button class="btn" onclick="go('lab')">2. Laboratoriya tayyorgarligi</button>
-<button class="btn" onclick="go('chloride')">3. Xlor miqdori (tuproqli eritmada)</button>
-<div class="utility-links"><button class="btn s" onclick="go('hist')">Saqlangan hisoblar</button><button class="btn s" onclick="go('tests')">Hisoblash testlari</button></div>`;
-V.acid=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" onclick="go('acid')" style="background:var(--pr);color:var(--prt)">Kislotani aniqlash</button><button class="btn s" onclick="go('base')">Asosni aniqlash</button></div>
-<div class="card"><label>NaOH hajmi (mL)</label><input id="v1" inputmode="decimal"><label>NaOH molyarligi (mol/L)</label><input id="c1" inputmode="decimal"><label>Kislota namunasi hajmi (mL)</label><input id="v2" inputmode="decimal">
-<label>Namunadagi kislota</label><select id="sel">${opt(ACIDS,a=>pl(a.f)+" — "+a.n)}</select><div id="ep"></div></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
-V.base=()=>head("Titrlash hisob-kitobi")+`<div class="hi"><button class="btn s" onclick="go('acid')">Kislotani aniqlash</button><button class="btn s" onclick="go('base')" style="background:var(--pr);color:var(--prt)">Asosni aniqlash</button></div>
-<div class="card"><label>Standart kislota</label><select id="ta">${Object.keys(TA).map(k=>`<option>${k}</option>`).join("")}</select><label>Standart kislota hajmi (mL)</label><input id="v1" inputmode="decimal"><label>Standart kislota molyarligi (mol/L)</label><input id="c1" inputmode="decimal"><label>Asos namunasi hajmi (mL)</label><input id="v2" inputmode="decimal">
-<label>Namunadagi asos</label><select id="sel">${opt(BASES,a=>pl(a.f)+" — "+a.n)}</select><div id="ep"></div></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
-V.lab=()=>head("Laboratoriya tayyorgarligi")+`<div class="card"><label>Modda (nom yoki formula boʻyicha qidiring)</label><input id="q" placeholder="masalan: AgNO3, NaCl, sulfat"><select id="sel" size="6" style="margin-top:8px"></select>
-<label>Konsentratsiya turi</label><select id="ctype"><option value="M">Molyarlik (mol/L)</option><option value="N">Normallik (N)</option></select>
-<label id="conclabel">Kerakli konsentratsiya (mol/L)</label><input id="c1" inputmode="decimal"><p class="note" id="nfinfo">Normallik tanlansa, n koeffitsiyenti orqali molyarlikka oʻtkaziladi.</p>
-<label>Eritma hajmi</label><div class="hi"><input id="v1" inputmode="decimal"><select id="u"><option>mL</option><option>L</option></select></div>
-<label>Moddaning tozaligi (%)</label><input id="pu" value="100" inputmode="decimal" list="pl"><datalist id="pl"><option>100</option><option>99</option><option>98</option></datalist></div><button class="btn" onclick="calc()">Hisoblash</button><div id="out"></div>`;
-V.chloride=()=>head("Xlor miqdori (tuproqli eritmada)")+`<div class="card"><p class="note">Standart tayyorlash nisbati: 40 g tuproq + 200 mL suv.</p>
-<label>Namuna tayyorlash usuli</label><select id="filtration"><option value="unfiltered">Filtrlamasdan (hisobiy hajm: 215,1 mL)</option><option value="filtered">Filtrlab (hisobiy hajm: 250 mL)</option></select>
-<label>Titrlash uchun olingan namuna hajmi (mL)</label><input id="aliquot" inputmode="decimal" placeholder="Masalan: 10">
-<label>AgNO3 eritmasining molyarligi (mol/L)</label><input id="agc" inputmode="decimal" placeholder="Masalan: 0,0100">
-<label>Sarflangan AgNO3 eritmasi hajmi (mL)</label><input id="agv" inputmode="decimal" placeholder="Masalan: 2,50"></div>
-<button class="btn" onclick="calcChloride()">Xlor miqdorini hisoblash</button><div id="out"></div>`;
-V.hist=()=>head("Saqlangan hisoblar")+(H().map(h=>`<div class="card"><p class="note">${esc(h.t)}</p><pre style="white-space:pre-wrap;margin:0;font:inherit">${esc(h.x)}</pre></div>`).join("")||`<p class="sub">Hozircha boʻsh.</p>`)+`<button class="btn s" onclick="try{localStorage.removeItem('kimyo_h')}catch(e){}go('hist')">Tozalash</button>`;
-V.tests=()=>{const T=[];const t=(n,got,exp,tol)=>T.push([n,got,exp,Math.abs(got-exp)<=tol]);
-t("1. HCl titrlash (mol/L)",calcAcid(10,.1,10,1).C,.1,1e-9);t("2. H2SO4 titrlash",calcAcid(10,.1,5,2).C,.1,1e-9);t("3. Limon kislota",calcAcid(15,.1,5,3).C,.1,1e-9);
-t("4. NaCl 0,1 M, 250 mL (g)",labMass(.1,.25,parseF("NaCl"),100),1.461,.0005);t("5. CuSO4·5H2O 0,1 M, 100 mL (g)",labMass(.1,.1,parseF("CuSO4·5H2O"),100),2.497,.001);
-t("6. Na2CO3 (II nuqta) / HCl",runBase(20,.1,10,BASES[7],TA.HCl,2).C,.1,1e-9);t("7. Ca(OH)2 / HCl",runBase(20,.1,10,BASES[3],TA.HCl,2).C,.1,1e-9);
-t("M(H2SO4)",parseF("H2SO4"),98.07,.02);t("M(Al2(SO4)3)",parseF("Al2(SO4)3"),342.13,.02);t("M(KAl(SO4)2·12H2O)",parseF("KAl(SO4)2·12H2O"),474.37,.02);
-let bad=0;try{parseF("Xx2")}catch(e){bad++}try{parseF("Ca(OH")}catch(e){bad++}t("Notoʻgʻri formulalar rad etiladi",bad,2,0);
-return head("Testlar")+`<table>${T.map(r=>`<tr><td>${fm(r[0])}</td><td>${(+r[1]).toFixed(4)}</td><td>${r[2]}</td><td>${r[3]?"✅":"❌"}</td></tr>`).join("")}</table><p class="note">Qoʻlda tekshirilgan: boʻsh maydon, manfiy qiymat, vergulli kasr (0,1), gidratlar, navigatsiya.</p>`};
-// ---- Navigatsiya ----
-function go(v){location.hash=v;render()}
-function render(){const v=(location.hash||"#home").slice(1);cur=null;$("app").innerHTML=(V[v]||V.home)();init(v);window.scrollTo(0,0)}
-function init(v){const s=$("sel");if(v==="acid"||v==="base"){s.onchange=epUI;epUI()}if(v==="lab"){$("q").oninput=fill;fill();$("ctype").onchange=updateConcentrationLabel;$("sel").onchange=updateNormalityInfo;updateConcentrationLabel();updateNormalityInfo()}}
-function epUI(){const v=location.hash.slice(1),o=v==="acid"?ACIDS[$("sel").value]:BASES[$("sel").value],ops=v==="acid"?o.opts:o.eps;
-$("ep").innerHTML=ops?`<label>${v==="acid"?"Titrlanadigan ekvivalent nuqta":"Yakuniy (ekvivalent) nuqta"}</label><select id="eps">${ops.map((x,i)=>`<option value="${i}">${v==="acid"?x.p+"-nuqta ("+pl(x.s)+" gacha)":x.q===2?"II nuqta: CO2 ajralishigacha":"I nuqta: HCO3⁻ gacha"}</option>`).join("")}</select>`:""}
-// ---- Normallik va ekvivalentlik koeffitsiyenti ----
-const NF_ACID={"HCl":1,"HNO3":1,"H2SO4":2,"H3PO4":3,"CH3COOH":1,"HCOOH":1,"H2C2O4":2,"HBr":1,"HI":1,"HClO4":1,"H2SO3":2,"HF":1,"C6H8O7":3,"C4H6O6":2,"C3H6O3":1};
-const NF_SALT={"AgNO3":1,"NaCl":1,"KCl":1,"Na2CO3":2,"Na2CO3·10H2O":2,"NaHCO3":1,"Na2SO4":2,"K2SO4":2,"CuSO4":1,"CuSO4·5H2O":1,"FeSO4·7H2O":1,"FeCl3·6H2O":3,"MgSO4·7H2O":1,"CaCl2·2H2O":2,"Na2S2O3·5H2O":2,"KNO3":1,"NaNO3":1,"NH4Cl":1,"NH4NO3":1,"KAl(SO4)2·12H2O":4,"KI":1};
-function nFactor(m){if(!m)return null;if(m.g==="k")return NF_ACID[m.f]||null;if(m.g==="a"){if(m.f==="NH3")return 1;const z=m.f.match(/\(OH\)(\d*)|OH(\d*)/);return z?+(z[1]||z[2]||1):null}if(m.g==="s")return NF_SALT[m.f]||null;return null}
-function updateConcentrationLabel(){const n=$("ctype").value==="N";$("conclabel").textContent=n?"Kerakli normallik (N)":"Kerakli konsentratsiya (mol/L)";updateNormalityInfo()}
-function updateNormalityInfo(){const m=LAB[+$("sel").value],nf=nFactor(m),isN=$("ctype").value==="N";$("nfinfo").textContent=isN?(nf?`Tanlangan modda uchun n = ${nf}. Molyarlik = normallik / ${nf}.`:"Bu modda uchun n koeffitsiyenti belgilanmagan; molyarlik rejimini tanlang."):"Molyarlik toʻgʻridan-toʻgʻri ishlatiladi."}
-function fill(){const q=$("q").value.trim().toLowerCase(),s=$("sel");let h="";for(const g in GN){const a=LAB.filter(m=>m.g===g&&(!q||m.f.toLowerCase().includes(q)||pl(m.f).toLowerCase().includes(q)||m.n.toLowerCase().includes(q)));
-if(a.length)h+=`<optgroup label="${GN[g]}">${a.map(m=>`<option value="${LAB.indexOf(m)}">${pl(m.f)} — ${m.n}</option>`).join("")}</optgroup>`}
-s.innerHTML=h||"<option disabled>Topilmadi</option>";if(s.options.length&&s.options[0].value!=="")s.selectedIndex=0}
-function calc(){const v=location.hash.slice(1),E=[];
-if(v==="lab")return calcLab(E);
-const a=rd("v1",v==="acid"?"NaOH hajmi":"Standart kislota hajmi",E),m=rd("c1","Molyarlik",E),c=rd("v2","Namuna hajmi",E);if(E.length)return err(E);
-const W=[];[a,c].forEach(x=>{if(x.v>1000)W.push("Hajm 1000 mL dan katta — qiymatni tekshiring.")});if(m.v>20)W.push("Molyarlik 20 mol/L dan katta — fizik jihatdan mumkin emas.");
-const sf=Math.max(4,Math.min(a.sf,m.sf,c.sf)),i=+$("sel").value,ei=$("eps")?+$("eps").value:0;
-if(v==="acid"){const A=ACIDS[i];if(A.block)return err([A.block]);const o=A.opts?{...A,...A.opts[ei]}:A;if(o.warn)W.push(o.warn);if(o.ind)W.push("Indikator: "+o.ind+".");
-const r=calcAcid(a.v,m.v,c.v,o.p);const eq=o.p===1?A.f+" + NaOH → "+o.s+" + H2O":A.f+" + "+o.p+"NaOH → "+o.s+" + "+o.p+"H2O";
-show({warns:W,note:NOTE,lines:[`Kislota: ${A.n} (${A.f})`,`Asosligi / titrlangan protonlar: ${o.p}`,`Reaksiya: ${eq}`,`Nisbat n(${A.f}) : n(NaOH) = 1 : ${o.p}`,
-`n(NaOH) = C × V = ${m.s} × ${a.v/1000} = ${fmt(r.nb,sf)} mol`,`n(${A.f}) = n(NaOH) × 1/${o.p} = ${fmt(r.na,sf)} mol`,`C(${A.f}) = n / V = ${fmt(r.na,sf)} / ${c.v/1000} L`],final:`C(${A.f}) = ${fmt(r.C,sf)} mol/L`})}
-else{const B=BASES[i];if(B.block)return err([B.block]);const A=TA[$("ta").value],e=B.eps?B.eps[ei]:B,q=e.q||B.q;
-if(A.f==="H2SO4"&&B.f==="Ca(OH)2")return err(["H2SO4 + Ca(OH)2: CaSO4 choʻkmasi hosil boʻladi; ekvivalent nuqta aniq emas. HCl yoki HNO3 tanlang."]);
-if(A.f==="H2SO4"&&B.f==="Ba(OH)2")return err(["H2SO4 + Ba(OH)2: BaSO4 choʻkadi; bu juftlik mos emas. HCl yoki HNO3 tanlang."]);
-if(B.warn)W.push(B.warn);if(e.warn)W.push(e.warn);if(B.ind||e.ind)W.push("Indikator: "+(e.ind||B.ind)+".");
-const r=runBase(a.v,m.v,c.v,B,A,q,B.t==="co3"&&q===1);
-show({warns:W,note:NOTE,lines:[`Asos: ${B.n} (${B.f})`,`Reaksiya: ${r.eq}`,`Nisbat n(${B.f}) : n(${A.f}) = ${r.b} : ${r.a}`,
-`n(${A.f}) = C × V = ${m.s} × ${a.v/1000} = ${fmt(r.nA,sf)} mol`,`n(${B.f}) = n(${A.f}) × ${r.b}/${r.a} = ${fmt(r.nB,sf)} mol`,`C(${B.f}) = n / V = ${fmt(r.nB,sf)} / ${c.v/1000} L`],final:`C(${B.f}) = ${fmt(r.C,sf)} mol/L`})}}
-function calcLab(E){const c=rd("c1","Konsentratsiya",E),vv=rd("v1","Hajm",E),P=rd("pu","Tozalik",E);
-const m=LAB[+$("sel").value];if(!m)E.push("Modda tanlanmagan.");if(P&&P.v>100)E.push("Tozalik 100% dan oshmasligi kerak.");if(E.length)return err(E);
-if(m.f==="H2O")return err(["Suv erituvchi hisoblanadi; molyar konsentratsiya bilan massasini hisoblash mazmunsiz."]);
-let M;try{M=parseF(m.f)}catch(e){return err([e.message])}
-const isN=$("ctype").value==="N",nf=nFactor(m);if(isN&&!nf)return err(["Tanlangan modda uchun normallikni molyarlikka oʻtkazish koeffitsiyenti (n) belgilanmagan. Molyarlik rejimini tanlang."]);
-const molarity=isN?c.v/nf:c.v,L=$("u").value==="L"?vv.v:vv.v/1000,W=[];
-if(molarity>20)W.push("Molyarlik 20 mol/L dan katta — qiymatni tekshiring.");if(L>20)W.push("Hajm juda katta — qiymatni tekshiring.");
-const amount=molarity*L,mt=amount*M,mr=mt*100/P.v,sf=4;
-if(m.s){const an=parseF(m.f.split("·")[0]),pm=mt*an/M/(L*1000/100);if(pm>m.s)W.push(`Eruvchanlik chegarasidan oshadi: ≈${fmt(pm,3)} g/100 mL (suvsiz hisobda) > ≈${m.s} g/100 mL (20 °C). Eritma hosil boʻlmasligi mumkin.`)}else if(m.f!=="C3H8O3")W.push("Bu modda uchun eruvchanlik tekshiruvi yoʻq.");
-if(["HCl","HNO3","H2SO4","H3PO4","CH3COOH","HCOOH"].includes(m.f))W.push("Natija — sof moddaning massasi. Tijoriy konsentrlangan eritmadan tayyorlash uchun zichlik va massa ulushi kerak (hozircha qoʻllab-quvvatlanmaydi).");
-const lines=[`Modda: ${m.n}`,`Formula: ${m.f}`,`Molyar massa: ${fmt(M,5)} g/mol`,
-...(isN?[`Kiritilgan normallik: ${c.s} N`,`Ekvivalentlik koeffitsiyenti: n = ${nf}`,`C(M) = C(N) / n = ${c.s} / ${nf} = ${fmt(molarity,5)} mol/L`]:[`Kiritilgan molyarlik: ${c.s} mol/L`]),
-`Eritma hajmi: ${vv.s} ${$("u").value} (${fmt(L*1000,4)} mL)`,`Tozalik: ${P.s}%`,`n(modda) = C(M) × V = ${fmt(molarity,5)} × ${fmt(L,4)} = ${fmt(amount,4)} mol`,`m = n × M = ${fmt(amount,4)} × ${fmt(M,5)} = ${fmt(mt,sf)} g`,`m(haqiqiy) = m × 100 / P = ${fmt(mt,sf)} × 100 / ${P.s}`];
-show({warns:W,lines,final:`Yakuniy natija: ${fmt(mr,sf)} g ${m.f}`,note:"Hisoblangan massa nazariy qiymatdir. Eritmaning yakuniy hajmi oʻlchov kolbasida belgilangan hajmgacha yetkaziladi. Eritma tayyorlashdan oldin moddaning xavfsizlik maʼlumotlari va eruvchanligini tekshiring. "+NOTE})}
-function calcChloride(){
- const E=[],a=rd("aliquot","Olingan namuna hajmi",E),c=rd("agc","AgNO3 molyarligi",E),v=rd("agv","Sarflangan AgNO3 hajmi",E);
- if(E.length)return err(E);
- const filtered=$("filtration").value==="filtered",total=filtered?250:215.1,soilMass=40;
- if(a.v>total)return err([`Namuna hajmi boshlangʻich eritma hajmidan (${total} mL) katta boʻlishi mumkin emas.`]);
- const nAliquot=c.v*(v.v/1000),scale=total/a.v,nTotal=nAliquot*scale,mCl=nTotal*35.45,w=mCl/soilMass*100,W=[];
- if(!filtered)W.push("Filtrlanmagan suspenziyadan olingan namuna bir jinsli boʻlmasligi mumkin. Tuproq zarrachalari va suyuqlik taqsimoti natijaga taʼsir qilishi sababli xlor miqdori natijasida qoʻshimcha xatolik boʻlishi mumkin.");
- const lines=[`Tuproq massasi: ${soilMass} g`,`Suv hajmi: 200 mL`,`Namuna tayyorlash: ${filtered?"filtrlangan":"filtrlanmagan"}`,`Hisobiy boshlangʻich hajm: ${fmt(total,4)} mL`,`Titrlash uchun olingan namuna: ${a.s} mL`,`AgNO3 molyarligi: ${c.s} mol/L`,`Sarflangan AgNO3 hajmi: ${v.s} mL`,`n(AgNO3) = C × V = ${c.s} × ${v.v/1000} = ${fmt(nAliquot,6)} mol`,`Ag+ : Cl− = 1 : 1`,`Umumiy eritmaga oʻtkazish koeffitsiyenti: ${total} / ${a.s} = ${fmt(scale,5)}`,`40 g tuproqdagi jami n(Cl−): ${fmt(nTotal,6)} mol`,`m(Cl−) = n × M = ${fmt(nTotal,6)} × 35,45 = ${fmt(mCl,5)} g`];
- show({warns:W,lines,final:`Xlorning massa ulushi = ${fmt(w,4)} %`,note:"Hisob 40 g tuproq namunasiga nisbatan bajarildi. Hisobda Ag+ va Cl− 1:1 mol nisbatda reaksiyaga kirishadi. "+NOTE})
-}
-window.onhashchange=render;render();
-</script>
+
+  <!-- ===================== SARLAVHA (hamma boʻlimda bir xil) ===================== -->
+  <header id="site-header">
+    <a href="#bosh-sahifa" class="brand">
+      <span class="brand-mark">OʻKJ</span>
+      <span class="brand-name">Oʻzbekiston Kimyogarlar Jamiyati</span>
+    </a>
+
+    <div class="header-tools">
+      <!-- Mavzu tugmasi: Avto → Kun → Tun. Ishlashi app.js da yoziladi -->
+      <button type="button" id="theme-toggle" aria-label="Mavzuni almashtirish">
+        <span id="theme-label">Mavzu: Avto</span>
+      </button>
+
+      <!-- Uch nuqta menyusi (<details> JavaScriptsiz ham ochiladi) -->
+      <details id="menu" class="menu">
+        <summary aria-label="Boʻlimlar menyusi">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="5" cy="12" r="2" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+            <circle cx="19" cy="12" r="2" fill="currentColor"></circle>
+          </svg>
+        </summary>
+        <nav aria-label="Boʻlimlar">
+          <ul>
+            <li><a href="#ilmiy-tadqiqotlar">Ilmiy tadqiqotlar</a></li>
+            <li><a href="#ilmiy-manbalar">Ilmiy manbalar</a></li>
+            <li><a href="#hisob-kitoblar">Hisob-kitoblar</a></li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- ===================== BOSH SAHIFA ===================== -->
+    <section id="bosh-sahifa">
+
+      <!-- HERO BLOK BOSHI (qaror kutilmoqda: qoldiriladimi yoki olib tashlanadimi?)
+           Olib tashlasangiz, pastdagi "Loyiha" sarlavhasini <h2> dan <h1> ga oʻzgartiring. -->
+      <div class="hero">
+        <div class="eyebrow">KIMYO UCHUN ILMIY VA TAʼLIMIY MAKON</div>
+        <h1>Oʻzbekiston Kimyogarlar Jamiyati</h1>
+        <p class="hero-copy">Kimyo fanini oʻrganish, ilmiy izlanish va amaliy hisob-kitoblar uchun yagona raqamli muhit.</p>
+      </div>
+      <!-- HERO BLOK OXIRI -->
+
+      <!-- Loyiha kartasi -->
+      <article class="card profile-card" id="loyiha">
+        <div class="eyebrow">LOYIHA</div>
+        <h2>Oʻzbekiston Kimyogarlar Jamiyati</h2>
+        <p><strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong> — mamlakatimizda kimyo fanini rivojlantirish, kimyogarlar va kimyo sohasiga qiziquvchi yoshlarni birlashtirish, ilmiy hamkorlikni kengaytirish hamda kimyo taʼlimi va ilmiy tadqiqotlarni qoʻllab-quvvatlashga qaratilgan tashabbus.</p>
+        <p>Loyihaning asosiy maqsadi Oʻzbekistonda kimyo fanining nufuzini oshirish, soha vakillari oʻrtasida tajriba va bilim almashinuvini rivojlantirish, yosh tadqiqotchilar hamda boʻlajak kimyogarlar uchun yangi imkoniyatlarni ochishdan iborat.</p>
+        <p>Jamiyat kimyo fanini nafaqat taʼlim yoʻnalishi, balki mamlakatning ilmiy-texnologik taraqqiyoti, sanoat salohiyati va rivojlanishining muhim tarkibiy qismi sifatida qaraydi.</p>
+      </article>
+
+      <!-- Asoschi kartasi -->
+      <article class="card profile-card" id="asoschi">
+        <div class="eyebrow">LOYIHA ASOSCHISI</div>
+        <h2>Ashurali oʻgʻli Andijoniy</h2>
+        <p>Ashurali oʻgʻli Andijoniy 2009-yilda Andijon viloyati Shahrixon tumanida tugʻilgan. Hozirda Andijon shahridagi 1-son ixtisoslashtirilgan maktabning 11-sinf oʻquvchisi.</p>
+        <p>Uning asosiy ilmiy faoliyati kimyo fani, kimyo taʼlimi va ilmiy-maʼrifiy tashabbuslar bilan bogʻliq. Kimyoning nazariy va amaliy jihatlarini chuqur oʻrganishga intilishi uni fan olimpiadalarida ishtirok etish, taʼlimiy loyihalar yaratish va ilmiy axborotni ommalashtirish yoʻnalishlarida faoliyat olib borishga undagan.</p>
+
+        <h3>Olimpiada va akademik yutuqlari</h3>
+        <p>2026-yilda Abu Rayhon Beruniy nomidagi Xalqaro kimyo olimpiadasida (ARBIChO) bronza medalini qoʻlga kiritgan. Shuningdek, Respublika STEM olimpiadasida ikkinchi oʻrinni egallagan. STEM va Asosiy olimpiadaning viloyat bosqichlarida ikki marotaba birinchi oʻrinni qoʻlga kiritgan. Kimyo fanidan Milliy sertifikat sohibi.</p>
+
+        <h3>Loyihalar va tashabbuslar</h3>
+        <p>Ashurali oʻgʻli Andijoniy bir nechta ilmiy-maʼrifiy tashabbuslarning asoschisi va tashkilotchisi hisoblanadi.</p>
+        <p><strong>«Maʼlumotlar tahlili»</strong> — ilmiy axborot va ommaviy daʼvolarni tahlil qilishga yoʻnaltirilgan loyiha. Uning asosiy maqsadi kundalik hayotda uchraydigan kimyoviy va ilmiy mavzulardagi notoʻgʻri maʼlumotlarni aniqlash, ularni ishonchli manbalar asosida tekshirish hamda ilmiy savodxonlikni oshirishdan iborat.</p>
+        <p><strong>«Kimyogar ovozi»</strong> — kimyo fanini keng jamoatchilikka tanishtirish, kimyogarlar faoliyatini yoritish, kimyoning kundalik hayot va jamiyat taraqqiyotidagi ahamiyatini koʻrsatishga qaratilgan ilmiy-maʼrifiy media loyihasi.</p>
+        <p><strong>«Jobir ibn Hayyon» olimpiadasi</strong> — kimyo faniga qiziquvchi oʻquvchilarni aniqlash, ularning bilim va koʻnikmalarini rivojlantirish hamda fan olimpiadalari uchun munosib taʼlimiy muhit yaratishga qaratilgan tashabbus.</p>
+        <p>Bu esa navbatdagi loyiha — <strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong>.</p>
+      </article>
+
+    </section>
+
+    <!-- ===================== ILMIY TADQIQOTLAR ===================== -->
+    <section id="ilmiy-tadqiqotlar">
+      <a href="#bosh-sahifa" class="back">← Bosh sahifa</a>
+      <h2>Ilmiy tadqiqotlar</h2>
+      <div class="empty-state">
+        <h3>Hozirda bu xizmat mavjud emas</h3>
+        <p>Ushbu boʻlim tayyorlanmoqda.</p>
+      </div>
+    </section>
+
+    <!-- ===================== ILMIY MANBALAR ===================== -->
+    <section id="ilmiy-manbalar">
+      <a href="#bosh-sahifa" class="back">← Bosh sahifa</a>
+      <h2>Ilmiy manbalar</h2>
+      <div class="empty-state">
+        <h3>Hozirda bu xizmat mavjud emas</h3>
+        <p>Ushbu boʻlim tayyorlanmoqda.</p>
+      </div>
+    </section>
+
+    <!-- ===================== HISOB-KITOBLAR ===================== -->
+    <section id="hisob-kitoblar">
+      <a href="#bosh-sahifa" class="back">← Bosh sahifa</a>
+      <div class="eyebrow">AMALIY VOSITALAR</div>
+      <h2>Hisob-kitoblar</h2>
+      <p class="sub">Kimyoviy hisoblash va tajriba tayyorgarligi</p>
+
+      <!-- Hisoblagichlar tugmalari. Bosilganda nima boʻlishi views.js / app.js da yoziladi -->
+      <nav aria-label="Hisoblagichlar">
+        <button type="button" class="btn" data-calc="acid">1. Kislota-asos titrlash hisob-kitobi</button>
+        <button type="button" class="btn" data-calc="lab">2. Tajriba tayyorgarligi</button>
+        <button type="button" class="btn" data-calc="chloride">3. Xlor miqdori (tuproqli eritmada)</button>
+        <!-- Boʻlim nomi hali tasdiqlanmagan: "Bufer eritma tayyorlash (pH)" yoki "Kam oʻzgaruvchan eritma" -->
+        <button type="button" class="btn" data-calc="buffer">4. Bufer eritma tayyorlash (pH)</button>
+
+        <div class="utility-links">
+          <button type="button" class="btn s" data-calc="hist">Saqlangan hisoblar</button>
+          <button type="button" class="btn s" data-calc="tests">Hisoblash testlari</button>
+        </div>
+      </nav>
+
+      <!-- Tanlangan hisoblagich shu yerga JavaScript orqali chiziladi -->
+      <div id="calc-root" aria-live="polite"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================== PASTKI YOZUV ===================== -->
+  <footer class="site-footer">
+    <p>Oʻzbekiston Kimyogarlar Jamiyati. Rasmiy mualliflik huquqlari hali olinmagan. Ammo sizdan axloqni saqlagan holda muallif huquqlarni buzmaslik iltimos qilinadi.</p>
+  </footer>
+
+  <!-- Skriptlar: tartib muhim (data → chem → views → app). Hozircha fayllar boʻsh -->
+  <script src="js/data.js"></script>
+  <script src="js/chem.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
