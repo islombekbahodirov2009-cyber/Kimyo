@@ -45,6 +45,41 @@ window.OKJQuestions = (function () {
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   }
 
+  function normalizeText(val) {
+    return String(val || "")
+      .trim()
+      .toLowerCase()
+      .replace(/,/g, ".")
+      .replace(/\s+/g, " ");
+  }
+
+  function extractLeadingNumber(str) {
+    const match = normalizeText(str).match(/^[-+]?\d+(?:\.\d+)?/);
+    return match ? Number(match[0]) : NaN;
+  }
+
+  function isAnswerCorrect(userAnswer, correctAnswer, timedOut) {
+    if (timedOut) return false;
+    const u = normalizeText(userAnswer);
+    const c = normalizeText(correctAnswer);
+    if (!u || !c) return false;
+    if (u === c) return true;
+
+    const numU = Number(u);
+    const numC = Number(c);
+    if (Number.isFinite(numU) && Number.isFinite(numC)) {
+      return Math.abs(numU - numC) < 1e-4;
+    }
+
+    const leadU = extractLeadingNumber(u);
+    const leadC = extractLeadingNumber(c);
+    if (Number.isFinite(leadU) && Number.isFinite(leadC)) {
+      return Math.abs(leadU - leadC) < 1e-4;
+    }
+
+    return false;
+  }
+
   function renderMathInElement(el) {
     if (!el) return;
     if (typeof window.renderMathInElement === "function") {
@@ -174,7 +209,6 @@ window.OKJQuestions = (function () {
         throw new Error("Supabase ulanishi topilmadi.");
       }
 
-      // Bazadagi question_type qiymatlari bilan moslash ('problems'/'calculation', 'theory', 'reactions')
       const candidateTypes =
         houseType === "problems"
           ? ["problems", "calculation"]
@@ -250,25 +284,23 @@ window.OKJQuestions = (function () {
           meta.defaultSeconds;
         this.durationSec = durationSec;
 
-        // Server tomonida taymer sessiyasini ochish (RPC mavjud bo‘lsa)
         let sessionId = null;
         let expiresAtMs = Date.now() + durationSec * 1000;
 
-        try {
-          const { data: sessData, error: sessErr } = await this.sb.rpc("start_game_question", {
-            p_question_id: question.id,
-            p_house_type: houseType,
-            p_duration_sec: durationSec
-          });
-          if (!sessErr && sessData) {
-            sessionId = sessData.session_id || null;
-            if (sessData.expires_at) {
-              const parsedExp = Date.parse(sessData.expires_at);
-              if (!Number.isNaN(parsedExp)) expiresAtMs = parsedExp;
-            }
+        const { data: sessData, error: sessErr } = await this.sb.rpc("start_game_question", {
+          p_question_id: question.id,
+          p_house_type: houseType,
+          p_duration_sec: durationSec
+        });
+
+        if (sessErr) {
+          console.warn("start_game_question RPC ogohlantirish:", sessErr.message);
+        } else if (sessData) {
+          sessionId = sessData.session_id || null;
+          if (sessData.expires_at) {
+            const parsedExp = Date.parse(sessData.expires_at);
+            if (!Number.isNaN(parsedExp)) expiresAtMs = parsedExp;
           }
-        } catch (_rpcErr) {
-          // RPC hali yaratilmagan bo‘lsa lokal vaqt bilan davom etadi
         }
 
         this.currentSessionId = sessionId;
@@ -282,7 +314,7 @@ window.OKJQuestions = (function () {
             <h3>Xatolik</h3>
             <button type="button" class="btn small secondary" data-action="close-modal">Yopish</button>
           </div>
-          <p class="msg er">${err.message || "Noma’lum xatolik yuz berdi."}</p>
+          <p class="msg er">${this._escapeHtml(err.message || "Noma’lum xatolik yuz berdi.")}</p>
         `;
         this.card.querySelector('[data-action="close-modal"]')?.addEventListener("click", () => this.close());
       }
@@ -309,7 +341,8 @@ window.OKJQuestions = (function () {
 
       let inputHtml = "";
       if (isChoice) {
-        inputHtml = `<div id="okj-options-list">` +
+        inputHtml =
+          `<div id="okj-options-list">` +
           options
             .map(
               (opt, idx) => `
@@ -345,7 +378,7 @@ window.OKJQuestions = (function () {
       this.card.innerHTML = `
         <div class="okj-modal-header">
           <div>
-            <span class="eyebrow">${meta.title}${levelLabel}${topicLabel}</span>
+            <span class="eyebrow">${this._escapeHtml(meta.title + levelLabel + topicLabel)}</span>
             <div style="font-size:0.85rem;font-weight:800;color:var(--primary);margin-top:2px;">
               Maksimal baho: ${maxScore} baho
             </div>
@@ -431,25 +464,29 @@ window.OKJQuestions = (function () {
       const maxScore = getMaxScoreForQuestion(this.currentHouse, question.difficulty);
       const elapsedSec = Math.max(
         1,
-        Math.min(this.durationSec, this.durationSec - Math.max(0, Math.ceil((this.expiresAtMs - Date.now()) / 1000)))
+        Math.min(
+          this.durationSec,
+          this.durationSec - Math.max(0, Math.ceil((this.expiresAtMs - Date.now()) / 1000))
+        )
       );
 
       let resultPayload = null;
+      let saveWarning = "";
 
       // 1) Server RPC orqali tekshirish va saqlash
       if (this.currentSessionId && this.sb) {
-        try {
-          const { data, error } = await this.sb.rpc("submit_game_answer", {
-            p_session_id: this.currentSessionId,
-            p_user_answer: userAnswer
-          });
-          if (!error && data) {
-            resultPayload = data;
-          }
-        } catch (_e) {}
+        const { data, error } = await this.sb.rpc("submit_game_answer", {
+          p_session_id: this.currentSessionId,
+          p_user_answer: userAnswer
+        });
+        if (!error && data) {
+          resultPayload = data;
+        } else if (error) {
+          console.warn("submit_game_answer RPC xatosi:", error.message);
+        }
       }
 
-      // 2) Agar RPC sessiya mavjud bo‘lmasa, kalit javob bilan tekshirib game_attempts ga yozish
+      // 2) Fallback: kalit javob bilan tekshirib game_attempts ga yozish
       if (!resultPayload) {
         const { data: keyRow } = await this.sb
           .from("question_answer_keys")
@@ -458,42 +495,31 @@ window.OKJQuestions = (function () {
           .maybeSingle();
 
         const correctStr = keyRow?.correct_answer || "";
-        const normUser = String(userAnswer || "").trim().toLowerCase().replace(/,/g, ".").replace(/\s+/g, " ");
-        const normCorr = String(correctStr).trim().toLowerCase().replace(/,/g, ".").replace(/\s+/g, " ");
-
-        let isCorrect = false;
-        if (!timedOut && normUser && normCorr) {
-          if (normUser === normCorr) {
-            isCorrect = true;
-          } else {
-            const numU = Number(normUser);
-            const numC = Number(normCorr);
-            if (Number.isFinite(numU) && Number.isFinite(numC) && Math.abs(numU - numC) < 1e-6) {
-              isCorrect = true;
-            }
-          }
-        }
-
+        const isCorrect = isAnswerCorrect(userAnswer, correctStr, timedOut);
         const earned = isCorrect ? maxScore : 0;
 
-        try {
-          const { data: userRes } = await this.sb.auth.getUser();
-          const uid = userRes?.user?.id;
-          if (uid) {
-            await this.sb.from("game_attempts").insert({
-              user_id: uid,
-              question_id: question.id,
-              house_type: this.currentHouse,
-              topic: question.topic || "Umumiy",
-              difficulty: question.difficulty || null,
-              user_answer: userAnswer || "(Vaqt tugadi)",
-              is_correct: isCorrect,
-              score_earned: earned,
-              max_score: maxScore,
-              time_spent_sec: elapsedSec
-            });
+        const { data: userRes } = await this.sb.auth.getUser();
+        const uid = userRes?.user?.id;
+        if (uid) {
+          const { error: insErr } = await this.sb.from("game_attempts").insert({
+            user_id: uid,
+            question_id: question.id,
+            house_type: this.currentHouse,
+            topic: question.topic || "Umumiy",
+            difficulty: question.difficulty || null,
+            user_answer: userAnswer || "(Vaqt tugadi)",
+            is_correct: isCorrect,
+            score_earned: earned,
+            max_score: maxScore,
+            time_spent_sec: elapsedSec
+          });
+          if (insErr) {
+            saveWarning = "Bazaga saqlanmadi: " + insErr.message;
+            console.error("game_attempts insert xatosi:", insErr);
           }
-        } catch (_insErr) {}
+        } else {
+          saveWarning = "Foydalanuvchi sessiyasi topilmadi, natija bazaga yozilmadi.";
+        }
 
         resultPayload = {
           is_correct: isCorrect,
@@ -502,7 +528,8 @@ window.OKJQuestions = (function () {
           max_score: maxScore,
           time_spent_sec: elapsedSec,
           correct_answer: correctStr,
-          explanation: keyRow?.explanation || "Izoh kiritilmagan."
+          explanation: keyRow?.explanation || "Izoh kiritilmagan.",
+          warning: saveWarning
         };
       }
 
@@ -528,6 +555,10 @@ window.OKJQuestions = (function () {
         ? "To‘g‘ri javob!"
         : "Noto‘g‘ri javob";
 
+      const warningHtml = res.warning
+        ? `<p class="msg er" style="margin-top:8px;">${this._escapeHtml(res.warning)}</p>`
+        : "";
+
       resultArea.innerHTML = `
         <div class="okj-result-box ${isCorrect ? "correct" : "incorrect"}">
           <h4 style="margin:0 0 8px;font-size:1.12rem;">${statusTitle}</h4>
@@ -535,6 +566,7 @@ window.OKJQuestions = (function () {
           <p style="margin:4px 0;"><strong>Sarflangan vaqt:</strong> ${spent} soniya</p>
           <p style="margin:8px 0 4px;"><strong>To‘g‘ri javob:</strong> ${this._escapeHtml(res.correct_answer || "—")}</p>
           <p style="margin:4px 0;"><strong>Tahlil va izoh:</strong> ${this._escapeHtml(res.explanation || "Izoh mavjud emas.")}</p>
+          ${warningHtml}
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button type="button" class="btn" data-action="next-q">Keyingi topshiriq</button>
