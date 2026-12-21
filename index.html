@@ -17,12 +17,57 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
+  <div id="auth-screen" class="auth-wrap">
+    <div class="auth-card card">
+      <div class="eyebrow">OʻZBEKISTON KIMYOGARLAR JAMIYATI</div>
+      <h1>Kirish yoki roʻyxatdan oʻtish</h1>
+      <p class="muted">Hisob-kitoblar tarixi, 3D kimyo olami natijalari va shaxsiy statistikani saqlash uchun tizimga kiring.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="btn small active" data-auth-tab="login" aria-pressed="true">Kirish</button>
+        <button type="button" class="btn small secondary" data-auth-tab="signup" aria-pressed="false">Roʻyxatdan oʻtish</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label for="login-email">Email manzil</label>
+        <input id="login-email" type="email" autocomplete="email" placeholder="ism@example.com" required>
+
+        <label for="login-password">Parol</label>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="Parolingizni kiriting" required>
+
+        <button type="submit" class="btn">Kirish</button>
+      </form>
+
+      <form id="signup-form" class="auth-form hidden">
+        <label for="signup-first">Ism</label>
+        <input id="signup-first" type="text" autocomplete="given-name" placeholder="Ismingiz" required>
+
+        <label for="signup-last">Familiya</label>
+        <input id="signup-last" type="text" autocomplete="family-name" placeholder="Familiyangiz" required>
+
+        <label for="signup-email">Email manzil</label>
+        <input id="signup-email" type="email" autocomplete="email" placeholder="ism@example.com" required>
+
+        <label for="signup-password">Parol (kamida 8 belgi)</label>
+        <input id="signup-password" type="password" autocomplete="new-password" minlength="8" placeholder="Kamida 8 ta belgi" required>
+
+        <label for="signup-confirm">Parolni tasdiqlang</label>
+        <input id="signup-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Parolni qayta kiriting" required>
+
+        <button type="submit" class="btn">Hisob yaratish</button>
+      </form>
+
+      <p id="auth-message" class="msg" aria-live="polite"></p>
+    </div>
+  </div>
+
   <div id="site" class="hidden">
     <header id="site-header">
       <a class="brand" href="#bosh-sahifa"><span class="brand-mark">OʻKJ</span><span>Oʻzbekiston Kimyogarlar Jamiyati</span></a>
       <div class="header-tools">
         <span id="user-short" class="muted"></span>
         <button id="theme-toggle" class="btn small secondary" type="button">Mavzu: Avto</button>
+        <button id="logout-button" class="btn small secondary" type="button">Chiqish</button>
         <details id="menu" class="menu">
           <summary aria-label="Boʻlimlar menyusi">•••</summary>
           <nav>
