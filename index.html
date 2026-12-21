@@ -116,34 +116,24 @@
       </section>
 
       <section id="hisob-kitoblar" class="page hidden">
-        <a class="back" href="#bosh-sahifa">← Bosh sahifa</a><div class="eyebrow">AMALIY VOSITALAR</div><h2>Hisob-kitoblar</h2>
-        <p class="muted">Mavjud hisob-kitoblar saqlangan holda yangi interfeysga joylashtirildi.</p>
-        <div class="card">
-          <h3>Kislota-asos titrlash hisob-kitobi</h3>
-          <label for="acid-vb">NaOH hajmi (mL)</label><input id="acid-vb" type="number" min="0" step="any" value="25">
-          <label for="acid-cb">NaOH konsentratsiyasi (mol/L)</label><input id="acid-cb" type="number" min="0" step="any" value="0.1">
-          <label for="acid-va">Kislota namunasi hajmi (mL)</label><input id="acid-va" type="number" min="0" step="any" value="25">
-          <label for="acid-n">Kislota asosligi (neytrallanadigan H⁺ soni)</label><input id="acid-n" type="number" min="1" max="3" step="1" value="1">
-          <button id="acid-calc" class="btn" type="button">Hisoblash</button><div id="acid-result" class="result" aria-live="polite"></div>
-        </div>
-        <div class="card">
-          <h3>Eritma tayyorlash</h3>
-          <label for="formula">Modda formulasi (masalan, NaCl)</label><input id="formula" value="NaCl">
-          <label for="solution-c">Kerakli konsentratsiya (mol/L)</label><input id="solution-c" type="number" min="0" step="any" value="0.1">
-          <label for="solution-v">Eritma hajmi (mL)</label><input id="solution-v" type="number" min="0" step="any" value="250">
-          <label for="purity">Modda tozaligi (%)</label><input id="purity" type="number" min="0.01" max="100" step="any" value="100">
-          <button id="solution-calc" class="btn" type="button">Hisoblash</button><div id="solution-result" class="result" aria-live="polite"></div>
-        </div>
-        <div class="card">
-          <h3>Tuproq eritmasidagi xlor miqdori</h3>
-          <p class="muted">Bu hisoblagich keyingi bosqichda laboratoriya usuli va titrlash maʼlumotlari bilan toʻliq ulanadi.</p>
-          <div class="notice">Hozircha hisoblash moduli qayta tekshirilmoqda.</div>
-        </div>
-        <div class="card">
-          <h3>Bufer eritma tayyorlash (pH)</h3>
-          <p class="muted">Bu modulning kimyoviy modeli alohida tekshiruvdan keyin ulanadi.</p>
-          <div class="notice">Hozircha hisoblash moduli qayta tekshirilmoqda.</div>
-        </div>
+        <a class="back" href="#bosh-sahifa">← Bosh sahifa</a>
+        <div class="eyebrow">AMALIY VOSITALAR</div>
+        <h2>Hisob-kitoblar</h2>
+        <p class="sub">Kimyoviy hisoblash va tajriba tayyorgarligi</p>
+
+        <nav aria-label="Hisoblagichlar">
+          <button type="button" class="btn" data-calc="acid">1. Kislota-asos titrlash hisob-kitobi</button>
+          <button type="button" class="btn" data-calc="lab">2. Tajriba tayyorgarligi</button>
+          <button type="button" class="btn" data-calc="chloride">3. Xlor miqdori (tuproqli eritmada)</button>
+          <button type="button" class="btn" data-calc="buffer">4. Bufer eritma tayyorlash (pH)</button>
+
+          <div class="utility-links">
+            <button type="button" class="btn s" data-calc="hist">Saqlangan hisoblar</button>
+            <button type="button" class="btn s" data-calc="tests">Hisoblash testlari</button>
+          </div>
+        </nav>
+
+        <div id="calc-root" aria-live="polite"></div>
       </section>
 
       <section id="oyin" class="page hidden">
