@@ -2,7 +2,7 @@
 
 /* ============================================================
    O‘KJ — js/game-report.js
-   «Hisob» bo‘limidagi o‘yin statistikasi va hisobotlar dashboardi
+   «Hisob» bo‘limidagi o‘yin statistikasi, reyting va dashboard
    ============================================================ */
 
 window.OKJReport = (function () {
@@ -35,36 +35,90 @@ window.OKJReport = (function () {
 
       if (!this.sb) {
         this.container.innerHTML = `<p class="msg er">Supabase bilan ulanish mavjud emas.</p>`;
+        this._renderLeaderboard([], null, "Supabase bilan ulanish mavjud emas.");
         return;
       }
 
       this.container.innerHTML = `<p class="muted">O‘yin statistikasi yuklanmoqda...</p>`;
+      this._renderLeaderboard([], null, "Reyting yuklanmoqda...");
 
       try {
-        const { data: userRes, error: authErr } = await this.sb.auth.getUser();
-        const user = userRes?.user;
-        if (authErr || !user) {
+        const { data: sessRes } = await this.sb.auth.getSession();
+        let user = sessRes?.session?.user || null;
+
+        if (!user) {
+          const { data: userRes, error: authErr } = await this.sb.auth.getUser();
+          if (!authErr) user = userRes?.user || null;
+        }
+
+        if (!user) {
           this.container.innerHTML = `<p class="muted">Statistikani ko‘rish uchun tizimga kiring.</p>`;
+          this._renderLeaderboard([], null, "Reytingni ko‘rish uchun tizimga kiring.");
           return;
         }
 
-        const { data: attempts, error } = await this.sb
-          .from("game_attempts")
-          .select("id, house_type, topic, difficulty, is_correct, score_earned, max_score, time_spent_sec, created_at")
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(200);
+        const [attemptsResp, leaderboardResp] = await Promise.all([
+          this.sb
+            .from("game_attempts")
+            .select("id, house_type, topic, difficulty, is_correct, score_earned, max_score, time_spent_sec, created_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(200),
+          this.sb.rpc("get_game_leaderboard", { p_limit: 20 })
+        ]);
 
-        if (error) {
-          this.container.innerHTML = `<p class="msg er">Statistikani yuklashda xatolik: ${this._escape(error.message)}</p>`;
-          return;
+        if (attemptsResp.error) {
+          this.container.innerHTML = `<p class="msg er">Statistikani yuklashda xatolik: ${this._escape(attemptsResp.error.message)}</p>`;
+        } else {
+          const rows = Array.isArray(attemptsResp.data) ? attemptsResp.data : [];
+          this._renderDashboard(rows);
         }
 
-        const rows = Array.isArray(attempts) ? attempts : [];
-        this._renderDashboard(rows);
+        if (leaderboardResp.error) {
+          this._renderLeaderboard([], user.id, "Reytingni yuklashda xatolik: " + leaderboardResp.error.message);
+        } else {
+          const lbRows = Array.isArray(leaderboardResp.data) ? leaderboardResp.data : [];
+          this._renderLeaderboard(lbRows, user.id);
+        }
       } catch (err) {
         this.container.innerHTML = `<p class="msg er">${this._escape(err.message || "Xatolik yuz berdi.")}</p>`;
+        this._renderLeaderboard([], null, "Reytingni yuklashda xatolik yuz berdi.");
       }
+    }
+
+    _renderLeaderboard(rows, currentUserId, statusMessage = "") {
+      const listEl = document.getElementById("leaderboard");
+      if (!listEl) return;
+
+      if (statusMessage) {
+        listEl.innerHTML = `<li class="muted">${this._escape(statusMessage)}</li>`;
+        return;
+      }
+
+      if (!rows.length) {
+        listEl.innerHTML = `<li class="muted">Hozircha ishtirokchilar natijalari yo‘q.</li>`;
+        return;
+      }
+
+      const medals = ["🥇", "🥈", "🥉"];
+
+      listEl.innerHTML = rows
+        .map((row, idx) => {
+          const rankPrefix = medals[idx] ? `${medals[idx]} ` : `${idx + 1}. `;
+          const isMe = currentUserId && row.user_id === currentUserId;
+          const name = this._escape(row.display_name || "Ishtirokchi");
+          const score = Number(row.total_score) || 0;
+          const correct = Number(row.correct_count) || 0;
+          const total = Number(row.attempts_count) || 0;
+
+          return `
+            <li class="leaderboard-item ${idx < 3 ? `rank-${idx + 1}` : ""} ${isMe ? "is-current-user" : ""}" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;${idx < 3 ? "font-weight:700;" : ""}">
+              <span>${rankPrefix}${name}${isMe ? " <span class=\"muted\">(Siz)</span>" : ""}</span>
+              <span><strong>${score} baho</strong> <span class="muted">(${correct}/${total} to‘g‘ri)</span></span>
+            </li>
+          `;
+        })
+        .join("");
     }
 
     _computeStats(rows) {
@@ -123,7 +177,6 @@ window.OKJReport = (function () {
     _renderDashboard(rows) {
       const s = this._computeStats(rows);
 
-      // Yuqori qismdagi shaxsiy hisob ko‘rsatkichini ham yangilash
       const personalScoreEl = document.getElementById("personal-score");
       if (personalScoreEl) {
         personalScoreEl.textContent = `${s.totalScore} baho`;
