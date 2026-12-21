@@ -342,8 +342,9 @@ function initCalculators() {
 
 
 /* ============================================================
-   3D KIMYO OLAMI — BIRINCHI BOSQICH
-   Manzara, yer, osmon, quyosh, daraxtlar va binolar.
+   3D KIMYO OLAMI — O'YIN TIZIMI
+   Supabase: questions, question_options,
+             question_answer_keys, experiments
    ============================================================ */
 
 let gameScene = null;
@@ -352,10 +353,46 @@ let gameRenderer = null;
 let gameAnimationId = null;
 let gameResizeObserver = null;
 let gameInitialized = false;
+
 let gameSun = null;
+let gameSunLight = null;
+let gameHemisphere = null;
+let gamePlayer = null;
+
+let gameHouses = [];
+let currentHouse = null;
+let gameScore = 0;
+let gameQuestions = [];
+let gameUsedQuestions = new Set();
+let gameMoveKeys = new Set();
+let gameControlsInitialized = false;
+let gameLoading = false;
+
+const GAME_HOUSES = {
+  problems: {
+    name: "Masalalar uyi",
+    x: -17,
+    z: -13
+  },
+  theory: {
+    name: "Nazariya uyi",
+    x: 17,
+    z: -13
+  },
+  reactions: {
+    name: "Reaksiyalar uyi",
+    x: -17,
+    z: 13
+  },
+  experiments: {
+    name: "Tajribaxona",
+    x: 17,
+    z: 13
+  }
+};
 
 
-/* ===================== MATNLI BELGILAR ===================== */
+/* ===================== 3D YORDAMCHI FUNKSIYALAR ===================== */
 
 function createGameLabel(text) {
   const canvas = document.createElement("canvas");
@@ -364,7 +401,7 @@ function createGameLabel(text) {
 
   const ctx = canvas.getContext("2d");
 
-  ctx.fillStyle = "rgba(12, 35, 28, 0.82)";
+  ctx.fillStyle = "rgba(12, 35, 28, 0.85)";
   ctx.beginPath();
   ctx.roundRect(12, 12, 488, 104, 24);
   ctx.fill();
@@ -382,32 +419,28 @@ function createGameLabel(text) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
 
-  const material = new THREE.SpriteMaterial({
-    map: texture,
-    transparent: true,
-    depthTest: true
-  });
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: true
+    })
+  );
 
-  const sprite = new THREE.Sprite(material);
   sprite.scale.set(7, 1.75, 1);
-
   return sprite;
 }
 
 
-/* ===================== YER VA YOʻLAKLAR ===================== */
+/* ===================== YER VA YO'LAKLAR ===================== */
 
 function createGround() {
-  const groundGeometry = new THREE.PlaneGeometry(180, 180);
-
-  const groundMaterial = new THREE.MeshStandardMaterial({
-    color: 0x78ad63,
-    roughness: 1
-  });
-
   const ground = new THREE.Mesh(
-    groundGeometry,
-    groundMaterial
+    new THREE.PlaneGeometry(180, 180),
+    new THREE.MeshStandardMaterial({
+      color: 0x78ad63,
+      roughness: 1
+    })
   );
 
   ground.rotation.x = -Math.PI / 2;
@@ -422,18 +455,13 @@ function createPathSegment(x1, z1, x2, z2, width = 3.2) {
   const dz = z2 - z1;
   const length = Math.sqrt(dx * dx + dz * dz);
 
-  const geometry = new THREE.BoxGeometry(
-    width,
-    0.12,
-    length
+  const path = new THREE.Mesh(
+    new THREE.BoxGeometry(width, 0.12, length),
+    new THREE.MeshStandardMaterial({
+      color: 0xd6c6a2,
+      roughness: 1
+    })
   );
-
-  const material = new THREE.MeshStandardMaterial({
-    color: 0xd6c6a2,
-    roughness: 1
-  });
-
-  const path = new THREE.Mesh(geometry, material);
 
   path.position.set(
     (x1 + x2) / 2,
@@ -448,16 +476,12 @@ function createPathSegment(x1, z1, x2, z2, width = 3.2) {
 }
 
 function createPaths() {
-  const plazaGeometry = new THREE.CircleGeometry(7, 48);
-
-  const plazaMaterial = new THREE.MeshStandardMaterial({
-    color: 0xd6c6a2,
-    roughness: 1
-  });
-
   const plaza = new THREE.Mesh(
-    plazaGeometry,
-    plazaMaterial
+    new THREE.CircleGeometry(7, 48),
+    new THREE.MeshStandardMaterial({
+      color: 0xd6c6a2,
+      roughness: 1
+    })
   );
 
   plaza.rotation.x = -Math.PI / 2;
@@ -478,28 +502,23 @@ function createPaths() {
 function createTree(x, z, scale = 1) {
   const tree = new THREE.Group();
 
-  const trunkGeometry = new THREE.CylinderGeometry(
-    0.25 * scale,
-    0.38 * scale,
-    2.2 * scale,
-    7
-  );
-
-  const trunkMaterial = new THREE.MeshStandardMaterial({
-    color: 0x795033,
-    roughness: 1
-  });
-
   const trunk = new THREE.Mesh(
-    trunkGeometry,
-    trunkMaterial
+    new THREE.CylinderGeometry(
+      0.25 * scale,
+      0.38 * scale,
+      2.2 * scale,
+      7
+    ),
+    new THREE.MeshStandardMaterial({
+      color: 0x795033
+    })
   );
 
   trunk.position.y = 1.1 * scale;
   trunk.castShadow = true;
   tree.add(trunk);
 
-  const leafColors = [0x39834b, 0x4d9955, 0x2e7544];
+  const colors = [0x39834b, 0x4d9955, 0x2e7544];
 
   for (let i = 0; i < 3; i++) {
     const leaves = new THREE.Mesh(
@@ -508,7 +527,7 @@ function createTree(x, z, scale = 1) {
         1
       ),
       new THREE.MeshStandardMaterial({
-        color: leafColors[i],
+        color: colors[i],
         roughness: 1
       })
     );
@@ -526,10 +545,12 @@ function createTree(x, z, scale = 1) {
 
 function createTrees() {
   const positions = [
-    [-31, -28, 1.2], [-24, -34, 0.9], [-37, -12, 1],
-    [-31, 27, 1.1], [-24, 35, 0.9], [-38, 14, 1],
-    [31, -28, 1.1], [25, -35, 1], [38, -12, 0.9],
-    [31, 28, 1], [25, 35, 1.1], [38, 14, 0.9],
+    [-31, -28, 1.2], [-24, -34, 0.9],
+    [-37, -12, 1], [-31, 27, 1.1],
+    [-24, 35, 0.9], [-38, 14, 1],
+    [31, -28, 1.1], [25, -35, 1],
+    [38, -12, 0.9], [31, 28, 1],
+    [25, 35, 1.1], [38, 14, 0.9],
     [-10, -39, 1], [10, -40, 1.1],
     [-10, 40, 0.9], [10, 39, 1]
   ];
@@ -550,12 +571,6 @@ function createHouse(config) {
     roughness: 0.85
   });
 
-  const roofMaterial = new THREE.MeshStandardMaterial({
-    color: config.roof,
-    roughness: 0.9
-  });
-
-  // Bino devorlari
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(9, 5.2, 7),
     wallMaterial
@@ -566,10 +581,12 @@ function createHouse(config) {
   body.receiveShadow = true;
   group.add(body);
 
-  // Tom
   const roof = new THREE.Mesh(
     new THREE.ConeGeometry(6.9, 3.8, 4),
-    roofMaterial
+    new THREE.MeshStandardMaterial({
+      color: config.roof,
+      roughness: 0.9
+    })
   );
 
   roof.position.y = 7.1;
@@ -577,7 +594,6 @@ function createHouse(config) {
   roof.castShadow = true;
   group.add(roof);
 
-  // Eshik
   const door = new THREE.Mesh(
     new THREE.BoxGeometry(1.35, 2.65, 0.16),
     new THREE.MeshStandardMaterial({
@@ -588,7 +604,6 @@ function createHouse(config) {
   door.position.set(0, 1.325, 3.58);
   group.add(door);
 
-  // Derazalar
   const windowMaterial = new THREE.MeshStandardMaterial({
     color: 0x9dd9e9,
     roughness: 0.25,
@@ -605,24 +620,31 @@ function createHouse(config) {
     group.add(windowMesh);
   });
 
-  // Bino nomi
   const label = createGameLabel(config.name);
   label.position.set(0, 9.5, 0);
   group.add(label);
 
   group.position.set(config.x, 0, config.z);
 
-  // Binoning old tomoni markazga qaraydi
   group.rotation.y = Math.atan2(
     -config.x,
     -config.z
   );
 
   gameScene.add(group);
+
+  gameHouses.push({
+    id: config.id,
+    name: config.name,
+    x: config.x,
+    z: config.z,
+    object: group
+  });
 }
 
 function createHouses() {
   createHouse({
+    id: "problems",
     name: "MASALALAR UYI",
     x: -17,
     z: -13,
@@ -631,6 +653,7 @@ function createHouses() {
   });
 
   createHouse({
+    id: "theory",
     name: "NAZARIYA UYI",
     x: 17,
     z: -13,
@@ -639,6 +662,7 @@ function createHouses() {
   });
 
   createHouse({
+    id: "reactions",
     name: "REAKSIYALAR UYI",
     x: -17,
     z: 13,
@@ -647,12 +671,57 @@ function createHouses() {
   });
 
   createHouse({
+    id: "experiments",
     name: "TAJRIBAXONA",
     x: 17,
     z: 13,
     color: 0xd7e7e9,
     roof: 0x427a83
   });
+}
+
+
+/* ===================== O'YINCHI ===================== */
+
+function createPlayer() {
+  gamePlayer = new THREE.Group();
+
+  const body = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.65, 1.1, 4, 8),
+    new THREE.MeshStandardMaterial({
+      color: 0x286b9b,
+      roughness: 0.8
+    })
+  );
+
+  body.position.y = 1.05;
+  body.castShadow = true;
+  gamePlayer.add(body);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.48, 20, 20),
+    new THREE.MeshStandardMaterial({
+      color: 0xe5b98e,
+      roughness: 0.9
+    })
+  );
+
+  head.position.y = 2.1;
+  head.castShadow = true;
+  gamePlayer.add(head);
+
+  const hat = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.55, 0.55, 0.18, 20),
+    new THREE.MeshStandardMaterial({
+      color: 0x263c35
+    })
+  );
+
+  hat.position.y = 2.57;
+  gamePlayer.add(hat);
+
+  gamePlayer.position.set(0, 0, 4);
+  gameScene.add(gamePlayer);
 }
 
 
@@ -700,37 +769,36 @@ function createCentralObject() {
 }
 
 
-/* ===================== OS MON VA YORUGʻLIK ===================== */
+/* ===================== KUN-TUN MUHITI ===================== */
 
 function createLighting() {
   gameScene.background = new THREE.Color(0x9bd5f2);
   gameScene.fog = new THREE.Fog(0x9bd5f2, 65, 125);
 
-  const hemisphere = new THREE.HemisphereLight(
+  gameHemisphere = new THREE.HemisphereLight(
     0xdff4ff,
     0x718b53,
     2.1
   );
 
-  gameScene.add(hemisphere);
+  gameScene.add(gameHemisphere);
 
-  const sunlight = new THREE.DirectionalLight(
+  gameSunLight = new THREE.DirectionalLight(
     0xfff1d0,
     3
   );
 
-  sunlight.position.set(-35, 48, -25);
-  sunlight.castShadow = true;
+  gameSunLight.position.set(-35, 48, -25);
+  gameSunLight.castShadow = true;
 
-  sunlight.shadow.mapSize.set(2048, 2048);
-  sunlight.shadow.camera.left = -65;
-  sunlight.shadow.camera.right = 65;
-  sunlight.shadow.camera.top = 65;
-  sunlight.shadow.camera.bottom = -65;
+  gameSunLight.shadow.mapSize.set(2048, 2048);
+  gameSunLight.shadow.camera.left = -65;
+  gameSunLight.shadow.camera.right = 65;
+  gameSunLight.shadow.camera.top = 65;
+  gameSunLight.shadow.camera.bottom = -65;
+  gameSunLight.shadow.normalBias = 0.04;
 
-  sunlight.shadow.normalBias = 0.04;
-
-  gameScene.add(sunlight);
+  gameScene.add(gameSunLight);
 
   gameSun = new THREE.Mesh(
     new THREE.SphereGeometry(3.2, 24, 24),
@@ -741,6 +809,62 @@ function createLighting() {
 
   gameSun.position.set(-35, 43, -28);
   gameScene.add(gameSun);
+
+  updateGameTime();
+}
+
+function updateGameTime() {
+  if (!gameScene) return;
+
+  const now = new Date();
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tashkent",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(now);
+
+  const hour = Number(
+    parts.find(part => part.type === "hour")?.value || 12
+  );
+
+  const minute = Number(
+    parts.find(part => part.type === "minute")?.value || 0
+  );
+
+  const totalMinutes = hour * 60 + minute;
+  const isDay = totalMinutes >= 420 && totalMinutes < 1020;
+
+  const wrap = $("game-wrap");
+  const timeLabel = $("world-time");
+
+  if (timeLabel) {
+    timeLabel.textContent =
+      `${String(hour).padStart(2, "0")}:` +
+      `${String(minute).padStart(2, "0")} — ` +
+      (isDay ? "Kunduzgi muhit" : "Tungi muhit");
+  }
+
+  if (wrap) {
+    wrap.classList.toggle("is-day", isDay);
+    wrap.classList.toggle("is-night", !isDay);
+  }
+
+  if (isDay) {
+    gameScene.background.set(0x9bd5f2);
+    gameScene.fog.color.set(0x9bd5f2);
+    gameHemisphere.intensity = 2.1;
+    gameSunLight.intensity = 3;
+    gameSun.visible = true;
+  } else {
+    gameScene.background.set(0x101b32);
+    gameScene.fog.color.set(0x101b32);
+    gameHemisphere.intensity = 0.55;
+    gameSunLight.intensity = 0.35;
+    gameSunLight.color.set(0x9db8ff);
+    gameSun.visible = false;
+  }
 }
 
 
@@ -748,12 +872,11 @@ function createLighting() {
 
 function createGameScene() {
   const container = $("game-canvas");
-
   if (!container) return;
 
   if (typeof THREE === "undefined") {
     container.textContent =
-      "Three.js yuklanmadi. Internet aloqasi va kutubxona havolasini tekshiring.";
+      "Three.js yuklanmadi. Internet aloqasini tekshiring.";
     return;
   }
 
@@ -767,8 +890,8 @@ function createGameScene() {
       250
     );
 
-    gameCamera.position.set(35, 31, 43);
-    gameCamera.lookAt(0, 2, 0);
+    gameCamera.position.set(0, 19, 27);
+    gameCamera.lookAt(0, 0, 0);
 
     gameRenderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -781,13 +904,11 @@ function createGameScene() {
 
     gameRenderer.shadowMap.enabled = true;
     gameRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
     gameRenderer.outputColorSpace = THREE.SRGBColorSpace;
     gameRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     gameRenderer.toneMappingExposure = 1.1;
 
     container.innerHTML = "";
-
     container.style.width = "100%";
     container.style.height = "100%";
     container.style.minHeight = "480px";
@@ -800,12 +921,15 @@ function createGameScene() {
 
     container.appendChild(gameRenderer.domElement);
 
+    gameHouses = [];
+
     createLighting();
     createGround();
     createPaths();
     createTrees();
     createHouses();
     createCentralObject();
+    createPlayer();
 
     resizeGame();
 
@@ -816,10 +940,7 @@ function createGameScene() {
     }
 
     if (typeof ResizeObserver !== "undefined") {
-      gameResizeObserver = new ResizeObserver(() => {
-        resizeGame();
-      });
-
+      gameResizeObserver = new ResizeObserver(resizeGame);
       gameResizeObserver.observe(container);
     }
 
@@ -836,13 +957,13 @@ function createGameScene() {
 
     container.innerHTML =
       '<p style="padding:20px;color:#b42318;">' +
-      "3D manzarani yaratib boʻlmadi. Brauzer Console bo‘limini tekshiring." +
+      "3D manzarani yaratib bo‘lmadi. Console bo‘limini tekshiring." +
       "</p>";
   }
 }
 
 
-/* ===================== EKRAN OʻLCHAMI ===================== */
+/* ===================== EKRAN O'LCHAMI ===================== */
 
 function resizeGame() {
   if (!gameRenderer || !gameCamera) return;
@@ -862,6 +983,141 @@ function resizeGame() {
 }
 
 
+/* ===================== O'YINCHI HARAKATI ===================== */
+
+function movePlayer(dx, dz) {
+  if (!gamePlayer) return;
+
+  const speed = 1.1;
+
+  const nextX = gamePlayer.position.x + dx * speed;
+  const nextZ = gamePlayer.position.z + dz * speed;
+
+  gamePlayer.position.x = Math.max(-48, Math.min(48, nextX));
+  gamePlayer.position.z = Math.max(-48, Math.min(48, nextZ));
+
+  if (dx !== 0 || dz !== 0) {
+    gamePlayer.rotation.y = Math.atan2(dx, dz);
+  }
+
+  updateNearbyHouse();
+}
+
+function updateNearbyHouse() {
+  if (!gamePlayer) return;
+
+  let nearest = null;
+  let nearestDistance = Infinity;
+
+  gameHouses.forEach(house => {
+    const dx = gamePlayer.position.x - house.x;
+    const dz = gamePlayer.position.z - house.z;
+    const distance = Math.sqrt(dx * dx + dz * dz);
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearest = house;
+    }
+  });
+
+  const closeEnough = nearest && nearestDistance < 10;
+  currentHouse = closeEnough ? nearest.id : null;
+
+  document.querySelectorAll(".house-card").forEach(card => {
+    card.classList.toggle(
+      "is-nearby",
+      closeEnough && card.dataset.house === currentHouse
+    );
+  });
+
+  const hint = $("game-hint");
+
+  if (hint) {
+    hint.textContent = closeEnough
+      ? `${nearest.name}ga yaqin turibsiz. Enter tugmasini bosing.`
+      : "Yo‘nalish tugmalari bilan harakatlaning. Uyga yaqinlashib, Enter tugmasini bosing.";
+  }
+}
+
+function handleGameKeyDown(event) {
+  const page = $("oyin");
+
+  if (!page || page.classList.contains("hidden")) return;
+
+  if (
+    event.target.matches("input, textarea, select") ||
+    event.target.isContentEditable
+  ) {
+    return;
+  }
+
+  const keyMap = {
+    ArrowUp: "forward",
+    w: "forward",
+    W: "forward",
+    ArrowDown: "back",
+    s: "back",
+    S: "back",
+    ArrowLeft: "left",
+    a: "left",
+    A: "left",
+    ArrowRight: "right",
+    d: "right",
+    D: "right"
+  };
+
+  if (keyMap[event.key]) {
+    event.preventDefault();
+    gameMoveKeys.add(keyMap[event.key]);
+  }
+
+  if (event.key === "Enter") {
+    event.preventDefault();
+    enterCurrentHouse();
+  }
+}
+
+function handleGameKeyUp(event) {
+  const keyMap = {
+    ArrowUp: "forward",
+    w: "forward",
+    W: "forward",
+    ArrowDown: "back",
+    s: "back",
+    S: "back",
+    ArrowLeft: "left",
+    a: "left",
+    A: "left",
+    ArrowRight: "right",
+    d: "right",
+    D: "right"
+  };
+
+  if (keyMap[event.key]) {
+    gameMoveKeys.delete(keyMap[event.key]);
+  }
+}
+
+function updatePlayerMovement() {
+  if (!gamePlayer || gameMoveKeys.size === 0) return;
+
+  let dx = 0;
+  let dz = 0;
+
+  if (gameMoveKeys.has("left")) dx -= 1;
+  if (gameMoveKeys.has("right")) dx += 1;
+  if (gameMoveKeys.has("forward")) dz -= 1;
+  if (gameMoveKeys.has("back")) dz += 1;
+
+  if (dx && dz) {
+    dx *= 0.707;
+    dz *= 0.707;
+  }
+
+  movePlayer(dx * 0.18, dz * 0.18);
+}
+
+
 /* ===================== ANIMATSIYA ===================== */
 
 function animateGame() {
@@ -869,7 +1125,8 @@ function animateGame() {
 
   gameAnimationId = requestAnimationFrame(animateGame);
 
-  // Markazdagi kristallning sekin aylanishi
+  updatePlayerMovement();
+
   const crystal = gameScene.children.find(
     object =>
       object.geometry &&
@@ -881,27 +1138,615 @@ function animateGame() {
     crystal.rotation.x += 0.001;
   }
 
-  // Quyoshning juda sekin harakati
   if (gameSun) {
     gameSun.position.y = 43 + Math.sin(
       performance.now() * 0.00015
     ) * 1.2;
   }
 
+  if (gamePlayer) {
+    const target = new THREE.Vector3(
+      gamePlayer.position.x,
+      0,
+      gamePlayer.position.z
+    );
+
+    const cameraTarget = new THREE.Vector3(
+      gamePlayer.position.x,
+      19,
+      gamePlayer.position.z + 27
+    );
+
+    gameCamera.position.lerp(cameraTarget, 0.045);
+    gameCamera.lookAt(target);
+  }
+
   gameRenderer.render(gameScene, gameCamera);
 }
 
 
-/* ===================== OʻYINNI ISHGA TUSHIRISH ===================== */
+/* ===================== SUPABASE SAVOL VA JAVOBLARI ===================== */
+
+async function loadGameQuestions(type, difficulty) {
+  if (!sb) {
+    throw new Error("Supabase bilan bog‘lanish mavjud emas.");
+  }
+
+  let query = sb
+    .from("questions")
+    .select("id, question_type, topic, difficulty, question_text, points")
+    .eq("is_active", true)
+    .eq("question_type", type);
+
+  if (difficulty) {
+    query = query.eq("difficulty", difficulty);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    throw new Error("Savollarni yuklashda xatolik: " + error.message);
+  }
+
+  return data || [];
+}
+
+function normalizeAnswer(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/,/g, ".")
+    .replace(/\s+/g, " ");
+}
+
+function answersMatch(userAnswer, correctAnswer) {
+  const user = normalizeAnswer(userAnswer);
+  const correct = normalizeAnswer(correctAnswer);
+
+  if (!user || !correct) return false;
+  if (user === correct) return true;
+
+  const userNumber = Number(user);
+  const correctNumber = Number(correct);
+
+  if (
+    Number.isFinite(userNumber) &&
+    Number.isFinite(correctNumber)
+  ) {
+    return Math.abs(userNumber - correctNumber) < 1e-8;
+  }
+
+  return false;
+}
+
+function updateGameScore() {
+  const scoreElement = $("game-score");
+
+  if (scoreElement) {
+    scoreElement.textContent = String(gameScore);
+  }
+}
+
+function renderGameMessage(message) {
+  const task = $("game-task");
+  if (!task) return;
+
+  task.classList.remove("hidden");
+  task.innerHTML = "";
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+  task.appendChild(paragraph);
+}
+
+function renderDifficultySelection(type) {
+  const task = $("game-task");
+  if (!task) return;
+
+  task.classList.remove("hidden");
+  task.innerHTML = `
+    <h3>Qiyinlik darajasini tanlang</h3>
+    <p>Har bir darajadagi savollar Supabase bazasidan olinadi.</p>
+    <div>
+      <button class="btn" data-game-difficulty="1">1-daraja</button>
+      <button class="btn" data-game-difficulty="2">2-daraja</button>
+      <button class="btn" data-game-difficulty="3">3-daraja</button>
+    </div>
+    <button class="btn secondary" data-game-close>Yopish</button>
+  `;
+
+  task.querySelectorAll("[data-game-difficulty]").forEach(button => {
+    button.addEventListener("click", () => {
+      const difficulty = Number(button.dataset.gameDifficulty);
+      startQuestion(type, difficulty);
+    });
+  });
+
+  task.querySelector("[data-game-close]")?.addEventListener(
+    "click",
+    closeGameTask
+  );
+}
+
+async function startQuestion(type, difficulty) {
+  if (gameLoading) return;
+
+  gameLoading = true;
+  renderGameMessage("Savollar yuklanmoqda...");
+
+  try {
+    const questions = await loadGameQuestions(type, difficulty);
+
+    if (!questions.length) {
+      renderGameMessage(
+        "Bu darajada hozircha faol savollar topilmadi."
+      );
+      return;
+    }
+
+    const available = questions.filter(
+      question => !gameUsedQuestions.has(question.id)
+    );
+
+    if (!available.length) {
+      questions.forEach(question => {
+        gameUsedQuestions.delete(question.id);
+      });
+    }
+
+    const pool = questions.filter(
+      question => !gameUsedQuestions.has(question.id)
+    );
+
+    const question = pool[
+      Math.floor(Math.random() * pool.length)
+    ];
+
+    gameUsedQuestions.add(question.id);
+
+    await renderQuestion(question);
+
+  } catch (error) {
+    console.error(error);
+    renderGameMessage(error.message);
+  } finally {
+    gameLoading = false;
+  }
+}
+
+async function renderQuestion(question) {
+  const task = $("game-task");
+  if (!task) return;
+
+  task.classList.remove("hidden");
+  task.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = question.question_text;
+
+  const metadata = document.createElement("p");
+  metadata.className = "muted";
+  metadata.textContent =
+    `Mavzu: ${question.topic || "Ko‘rsatilmagan"} · ` +
+    `Daraja: ${question.difficulty} · ` +
+    `Ball: ${question.points}`;
+
+  task.append(heading, metadata);
+
+  if (question.question_type === "theory") {
+    await renderTheoryOptions(task, question);
+  } else {
+    renderCalculationInput(task, question);
+  }
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "btn secondary";
+  closeButton.textContent = "Yopish";
+  closeButton.addEventListener("click", closeGameTask);
+
+  task.appendChild(closeButton);
+}
+
+async function renderTheoryOptions(task, question) {
+  const { data: options, error } = await sb
+    .from("question_options")
+    .select("option_text, position")
+    .eq("question_id", question.id)
+    .order("position", { ascending: true });
+
+  if (error) {
+    throw new Error("Javob variantlarini yuklab bo‘lmadi: " + error.message);
+  }
+
+  if (!options || !options.length) {
+    throw new Error("Bu savol uchun javob variantlari topilmadi.");
+  }
+
+  const optionContainer = document.createElement("div");
+
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-option";
+    button.textContent = option.option_text;
+
+    button.addEventListener("click", () => {
+      checkGameAnswer(question, option.option_text, task);
+    });
+
+    optionContainer.appendChild(button);
+  });
+
+  task.appendChild(optionContainer);
+}
+
+function renderCalculationInput(task, question) {
+  const form = document.createElement("form");
+  form.className = "game-answer-form";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Javobingizni kiriting";
+  input.required = true;
+  input.autocomplete = "off";
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "btn";
+  submit.textContent = "Javobni tekshirish";
+
+  form.append(input, submit);
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!input.value.trim()) return;
+
+    checkGameAnswer(question, input.value, task);
+  });
+
+  task.appendChild(form);
+}
+
+async function checkGameAnswer(question, userAnswer, task) {
+  if (task.dataset.checked === "true") return;
+
+  task.dataset.checked = "true";
+
+  task.querySelectorAll("button, input").forEach(element => {
+    element.disabled = true;
+  });
+
+  const { data: answerKey, error } = await sb
+    .from("question_answer_keys")
+    .select("correct_answer, explanation")
+    .eq("question_id", question.id)
+    .maybeSingle();
+
+  if (error || !answerKey) {
+    task.dataset.checked = "false";
+
+    const errorMessage = document.createElement("p");
+    errorMessage.className = "game-feedback incorrect";
+    errorMessage.textContent =
+      "To‘g‘ri javobni olishda xatolik yuz berdi. " +
+      (error?.message || "");
+
+    task.appendChild(errorMessage);
+    return;
+  }
+
+  const correct = answersMatch(
+    userAnswer,
+    answerKey.correct_answer
+  );
+
+  const feedback = document.createElement("div");
+  feedback.className =
+    "game-feedback " + (correct ? "correct" : "incorrect");
+
+  const result = document.createElement("h4");
+  result.textContent = correct ? "To‘g‘ri javob!" : "Noto‘g‘ri javob.";
+
+  const correctAnswer = document.createElement("p");
+  correctAnswer.textContent =
+    "To‘g‘ri javob: " + answerKey.correct_answer;
+
+  const explanation = document.createElement("p");
+  explanation.textContent =
+    answerKey.explanation || "Izoh mavjud emas.";
+
+  feedback.append(result, correctAnswer, explanation);
+  task.appendChild(feedback);
+
+  if (correct) {
+    gameScore += Number(question.points) || 0;
+    updateGameScore();
+  }
+
+  const nextButton = document.createElement("button");
+  nextButton.className = "btn";
+  nextButton.textContent = "Keyingi savol";
+
+  nextButton.addEventListener("click", () => {
+    startQuestion(
+      question.question_type,
+      question.difficulty
+    );
+  });
+
+  task.appendChild(nextButton);
+}
+
+
+/* ===================== TAJRIBAXONA ===================== */
+
+async function openExperiments() {
+  renderGameMessage("Tajribalar yuklanmoqda...");
+
+  try {
+    const { data: experiments, error } = await sb
+      .from("experiments")
+      .select(
+        "id, title, topic, difficulty, objective, materials, steps, expected_observation, scientific_explanation, safety_notes"
+      )
+      .eq("is_active", true)
+      .order("difficulty", { ascending: true });
+
+    if (error) {
+      throw new Error("Tajribalarni yuklab bo‘lmadi: " + error.message);
+    }
+
+    renderExperiments(experiments || []);
+
+  } catch (error) {
+    console.error(error);
+    renderGameMessage(error.message);
+  }
+}
+
+function renderExperiments(experiments) {
+  const task = $("game-task");
+  if (!task) return;
+
+  task.classList.remove("hidden");
+  task.innerHTML = "";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Tajribaxona";
+
+  const intro = document.createElement("p");
+  intro.textContent =
+    "Quyidagi virtual tajribalarni tanlab, ularning maqsadi va ilmiy izohlarini o‘rganing.";
+
+  task.append(heading, intro);
+
+  if (!experiments.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Hozircha faol tajribalar mavjud emas.";
+    task.appendChild(empty);
+    return;
+  }
+
+  experiments.forEach(experiment => {
+    const card = document.createElement("div");
+    card.className = "game-feedback";
+
+    const title = document.createElement("h4");
+    title.textContent = experiment.title;
+
+    const topic = document.createElement("p");
+    topic.textContent =
+      `Mavzu: ${experiment.topic} · ` +
+      `Daraja: ${experiment.difficulty}`;
+
+    const objective = document.createElement("p");
+    objective.textContent =
+      "Maqsad: " + (experiment.objective || "Ko‘rsatilmagan");
+
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent = "Tajribani ko‘rish";
+
+    button.addEventListener("click", () => {
+      renderExperimentDetails(experiment);
+    });
+
+    card.append(title, topic, objective, button);
+    task.appendChild(card);
+  });
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "btn secondary";
+  closeButton.textContent = "Yopish";
+  closeButton.addEventListener("click", closeGameTask);
+
+  task.appendChild(closeButton);
+}
+
+function renderExperimentDetails(experiment) {
+  const task = $("game-task");
+  if (!task) return;
+
+  task.innerHTML = "";
+
+  const title = document.createElement("h3");
+  title.textContent = experiment.title;
+
+  const objective = document.createElement("p");
+  objective.textContent =
+    "Maqsad: " + (experiment.objective || "");
+
+  task.append(title, objective);
+
+  function addSection(name, content) {
+    const heading = document.createElement("h4");
+    heading.textContent = name;
+    task.appendChild(heading);
+
+    if (Array.isArray(content)) {
+      const list = document.createElement("ul");
+      list.className = "experiment-steps";
+
+      content.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+
+      task.appendChild(list);
+    } else {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = content || "Ma’lumot berilmagan.";
+      task.appendChild(paragraph);
+    }
+  }
+
+  addSection("Kerakli materiallar", experiment.materials);
+  addSection("Bajarilish bosqichlari", experiment.steps);
+  addSection("Kutiladigan kuzatuv", experiment.expected_observation);
+  addSection("Ilmiy izoh", experiment.scientific_explanation);
+  addSection("Xavfsizlik", experiment.safety_notes);
+
+  const backButton = document.createElement("button");
+  backButton.className = "btn secondary";
+  backButton.textContent = "Tajribalar ro‘yxatiga qaytish";
+  backButton.addEventListener("click", openExperiments);
+
+  task.appendChild(backButton);
+}
+
+
+/* ===================== UYLARGA KIRISH ===================== */
+
+function closeGameTask() {
+  const task = $("game-task");
+
+  if (task) {
+    task.classList.add("hidden");
+    task.innerHTML = "";
+    delete task.dataset.checked;
+  }
+}
+
+function enterCurrentHouse() {
+  if (!currentHouse) {
+    const hint = $("game-hint");
+
+    if (hint) {
+      hint.textContent =
+        "Avval uylardan biriga yaqinlashing.";
+    }
+
+    return;
+  }
+
+  openGameHouse(currentHouse);
+}
+
+function openGameHouse(id) {
+  const task = $("game-task");
+  if (!task) return;
+
+  task.classList.remove("hidden");
+
+  document.querySelectorAll(".house-card").forEach(card => {
+    card.classList.toggle(
+      "is-active",
+      card.dataset.house === id
+    );
+  });
+
+  if (id === "problems") {
+    renderDifficultySelection("calculation");
+    return;
+  }
+
+  if (id === "theory") {
+    renderDifficultySelection("theory");
+    return;
+  }
+
+  if (id === "experiments") {
+    openExperiments();
+    return;
+  }
+
+  if (id === "reactions") {
+    renderGameMessage(
+      "Reaksiyalar uyi hozircha tayyorlanmoqda. " +
+      "Supabase bazasida reaksiyalar uchun alohida jadval yaratilmagan."
+    );
+  }
+}
+
+
+/* ===================== O'YIN BOSHQARUVLARI ===================== */
+
+function initGameControls() {
+  if (gameControlsInitialized) return;
+
+  gameControlsInitialized = true;
+
+  document.addEventListener("keydown", handleGameKeyDown);
+  document.addEventListener("keyup", handleGameKeyUp);
+
+  window.addEventListener("blur", () => {
+    gameMoveKeys.clear();
+  });
+
+  document.querySelectorAll("[data-move]").forEach(button => {
+    button.addEventListener("click", () => {
+      const direction = button.dataset.move;
+
+      const movements = {
+        forward: [0, -1],
+        back: [0, 1],
+        left: [-1, 0],
+        right: [1, 0]
+      };
+
+      const movement = movements[direction];
+
+      if (movement) {
+        movePlayer(movement[0], movement[1]);
+      }
+    });
+  });
+
+  $("enter-house")?.addEventListener(
+    "click",
+    enterCurrentHouse
+  );
+
+  document.querySelectorAll(".house-card").forEach(card => {
+    card.addEventListener("click", () => {
+      openGameHouse(card.dataset.house);
+    });
+  });
+}
+
+
+/* ===================== O'YINNI ISHGA TUSHIRISH ===================== */
 
 function initGame() {
+  initGameControls();
+
   if (gameInitialized) {
     resizeGame();
+    updateGameTime();
     return;
   }
 
   createGameScene();
+  updateGameScore();
+
+  // Har daqiqada Toshkent vaqti bo‘yicha muhitni tekshirish.
+  if (!window.gameTimeInterval) {
+    window.gameTimeInterval = setInterval(updateGameTime, 60000);
+  }
 }
+
 
 
 /* ===================== FOYDALANUVCHI PROFILI ===================== */
