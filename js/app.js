@@ -2029,6 +2029,7 @@ function initApp() {
   initAuthTabs();
   initCalculators();
   initEvents();
+  initGameControls();
   initAuth();
 }
 
