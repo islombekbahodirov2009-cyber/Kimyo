@@ -3,157 +3,154 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2FBF6">
   <title>Oʻzbekiston Kimyogarlar Jamiyati</title>
-  <!-- Qidiruv tavsifi (meta description): matni siz tasdiqlagandan keyin qoʻshiladi -->
-
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F2FBF6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0A1411" media="(prefers-color-scheme: dark)">
-
-  <!-- Saqlangan mavzuni sahifa chizilishidan oldin qoʻyadi (oq chaqnashning oldini oladi) -->
-  <script>
-    try {
-      var t = localStorage.getItem("kimyo_tema");
-      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
-    } catch (e) {}
-  </script>
-
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
-
-  <!-- ===================== SARLAVHA (hamma boʻlimda bir xil) ===================== -->
-  <header id="site-header">
-    <a href="#bosh-sahifa" class="brand">
-      <span class="brand-mark">OʻKJ</span>
-      <span class="brand-name">Oʻzbekiston Kimyogarlar Jamiyati</span>
-    </a>
-
-    <div class="header-tools">
-      <!-- Mavzu tugmasi: Avto → Kun → Tun. Ishlashi app.js da yoziladi -->
-      <button type="button" id="theme-toggle" aria-label="Mavzuni almashtirish">
-        <span id="theme-label">Mavzu: Avto</span>
-      </button>
-
-      <!-- Uch nuqta menyusi (<details> JavaScriptsiz ham ochiladi) -->
-      <details id="menu" class="menu">
-        <summary aria-label="Boʻlimlar menyusi">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="5" cy="12" r="2" fill="currentColor"></circle>
-            <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
-            <circle cx="19" cy="12" r="2" fill="currentColor"></circle>
-          </svg>
-        </summary>
-        <nav aria-label="Boʻlimlar">
-          <ul>
-            <li><a href="#ilmiy-tadqiqotlar">Ilmiy tadqiqotlar</a></li>
-            <li><a href="#ilmiy-manbalar">Ilmiy manbalar</a></li>
-            <li><a href="#hisob-kitoblar">Hisob-kitoblar</a></li>
-          </ul>
-        </nav>
-      </details>
+  <section id="auth-screen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-mark">OʻKJ</div>
+      <h1>Oʻzbekiston Kimyogarlar Jamiyati</h1>
+      <p class="muted">Ilm · Taʼlim · Taraqqiyot</p>
+      <div class="tabs">
+        <button class="tab active" data-auth-tab="login">Kirish</button>
+        <button class="tab" data-auth-tab="signup">Roʻyxatdan oʻtish</button>
+      </div>
+      <form id="login-form">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" autocomplete="email" required>
+        <label for="login-password">Parol</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit">Kirish</button>
+      </form>
+      <form id="signup-form" class="hidden">
+        <label for="signup-first">Ism</label>
+        <input id="signup-first" autocomplete="given-name" required>
+        <label for="signup-last">Familiya</label>
+        <input id="signup-last" autocomplete="family-name" required>
+        <label for="signup-email">Email</label>
+        <input id="signup-email" type="email" autocomplete="email" required>
+        <label for="signup-password">Yangi parol</label>
+        <input id="signup-password" type="password" minlength="8" autocomplete="new-password" required>
+        <label for="signup-confirm">Parolni tasdiqlang</label>
+        <input id="signup-confirm" type="password" minlength="8" autocomplete="new-password" required>
+        <button class="btn" type="submit">Hisob yaratish</button>
+      </form>
+      <p id="auth-message" class="message" aria-live="polite"></p>
     </div>
-  </header>
+  </section>
 
-  <main id="app">
-
-    <!-- ===================== BOSH SAHIFA ===================== -->
-    <section id="bosh-sahifa">
-
-      <!-- HERO BLOK BOSHI (qaror kutilmoqda: qoldiriladimi yoki olib tashlanadimi?)
-           Olib tashlasangiz, pastdagi "Loyiha" sarlavhasini <h2> dan <h1> ga oʻzgartiring. -->
-      <div class="hero">
-        <div class="eyebrow">KIMYO UCHUN ILMIY VA TAʼLIMIY MAKON</div>
-        <h1>Oʻzbekiston Kimyogarlar Jamiyati</h1>
-        <p class="hero-copy">Kimyo fanini oʻrganish, ilmiy izlanish va amaliy hisob-kitoblar uchun yagona raqamli muhit.</p>
+  <div id="site" class="hidden">
+    <header id="site-header">
+      <a class="brand" href="#bosh-sahifa"><span class="brand-mark">OʻKJ</span><span>Oʻzbekiston Kimyogarlar Jamiyati</span></a>
+      <div class="header-tools">
+        <span id="user-short" class="muted"></span>
+        <button id="theme-toggle" class="btn small secondary" type="button">Mavzu: Avto</button>
+        <details id="menu" class="menu">
+          <summary aria-label="Boʻlimlar menyusi">•••</summary>
+          <nav>
+            <details class="submenu"><summary>Ilmiy yoʻnalish</summary>
+              <a href="#ilmiy-tadqiqotlar">Ilmiy tadqiqotlar</a>
+              <a href="#hisob-kitoblar">Hisob-kitoblar</a>
+            </details>
+            <details class="submenu"><summary>Taʼlimiy yoʻnalish</summary>
+              <a href="#manbalar">Manbalar</a>
+              <a href="#oyin">Oʻyin</a>
+            </details>
+            <a href="#hisob">Hisob</a>
+            <button id="logout-button" class="menu-logout" type="button">Chiqish</button>
+          </nav>
+        </details>
       </div>
-      <!-- HERO BLOK OXIRI -->
+    </header>
 
-      <!-- Loyiha kartasi -->
-      <article class="card profile-card" id="loyiha">
-        <div class="eyebrow">LOYIHA</div>
-        <h2>Oʻzbekiston Kimyogarlar Jamiyati</h2>
-        <p><strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong> — mamlakatimizda kimyo fanini rivojlantirish, kimyogarlar va kimyo sohasiga qiziquvchi yoshlarni birlashtirish, ilmiy hamkorlikni kengaytirish hamda kimyo taʼlimi va ilmiy tadqiqotlarni qoʻllab-quvvatlashga qaratilgan tashabbus.</p>
-        <p>Loyihaning asosiy maqsadi Oʻzbekistonda kimyo fanining nufuzini oshirish, soha vakillari oʻrtasida tajriba va bilim almashinuvini rivojlantirish, yosh tadqiqotchilar hamda boʻlajak kimyogarlar uchun yangi imkoniyatlarni ochishdan iborat.</p>
-        <p>Jamiyat kimyo fanini nafaqat taʼlim yoʻnalishi, balki mamlakatning ilmiy-texnologik taraqqiyoti, sanoat salohiyati va rivojlanishining muhim tarkibiy qismi sifatida qaraydi.</p>
-      </article>
-
-      <!-- Asoschi kartasi -->
-      <article class="card profile-card" id="asoschi">
-        <div class="eyebrow">LOYIHA ASOSCHISI</div>
-        <h2>Ashurali oʻgʻli Andijoniy</h2>
-        <p>Ashurali oʻgʻli Andijoniy 2009-yilda Andijon viloyati Shahrixon tumanida tugʻilgan. Hozirda Andijon shahridagi 1-son ixtisoslashtirilgan maktabning 11-sinf oʻquvchisi.</p>
-        <p>Uning asosiy ilmiy faoliyati kimyo fani, kimyo taʼlimi va ilmiy-maʼrifiy tashabbuslar bilan bogʻliq. Kimyoning nazariy va amaliy jihatlarini chuqur oʻrganishga intilishi uni fan olimpiadalarida ishtirok etish, taʼlimiy loyihalar yaratish va ilmiy axborotni ommalashtirish yoʻnalishlarida faoliyat olib borishga undagan.</p>
-
-        <h3>Olimpiada va akademik yutuqlari</h3>
-        <p>2026-yilda Abu Rayhon Beruniy nomidagi Xalqaro kimyo olimpiadasida (ARBIChO) bronza medalini qoʻlga kiritgan. Shuningdek, Respublika STEM olimpiadasida ikkinchi oʻrinni egallagan. STEM va Asosiy olimpiadaning viloyat bosqichlarida ikki marotaba birinchi oʻrinni qoʻlga kiritgan. Kimyo fanidan Milliy sertifikat sohibi.</p>
-
-        <h3>Loyihalar va tashabbuslar</h3>
-        <p>Ashurali oʻgʻli Andijoniy bir nechta ilmiy-maʼrifiy tashabbuslarning asoschisi va tashkilotchisi hisoblanadi.</p>
-        <p><strong>«Maʼlumotlar tahlili»</strong> — ilmiy axborot va ommaviy daʼvolarni tahlil qilishga yoʻnaltirilgan loyiha. Uning asosiy maqsadi kundalik hayotda uchraydigan kimyoviy va ilmiy mavzulardagi notoʻgʻri maʼlumotlarni aniqlash, ularni ishonchli manbalar asosida tekshirish hamda ilmiy savodxonlikni oshirishdan iborat.</p>
-        <p><strong>«Kimyogar ovozi»</strong> — kimyo fanini keng jamoatchilikka tanishtirish, kimyogarlar faoliyatini yoritish, kimyoning kundalik hayot va jamiyat taraqqiyotidagi ahamiyatini koʻrsatishga qaratilgan ilmiy-maʼrifiy media loyihasi.</p>
-        <p><strong>«Jobir ibn Hayyon» olimpiadasi</strong> — kimyo faniga qiziquvchi oʻquvchilarni aniqlash, ularning bilim va koʻnikmalarini rivojlantirish hamda fan olimpiadalari uchun munosib taʼlimiy muhit yaratishga qaratilgan tashabbus.</p>
-        <p>Bu esa navbatdagi loyiha — <strong>«Oʻzbekiston Kimyogarlar Jamiyati»</strong>.</p>
-      </article>
-
-    </section>
-
-    <!-- ===================== ILMIY TADQIQOTLAR ===================== -->
-    <section id="ilmiy-tadqiqotlar">
-      <a href="#bosh-sahifa" class="back">← Bosh sahifa</a>
-      <h2>Ilmiy tadqiqotlar</h2>
-      <div class="empty-state">
-        <h3>Hozirda bu xizmat mavjud emas</h3>
-        <p>Ushbu boʻlim tayyorlanmoqda.</p>
-      </div>
-    </section>
-
-    <!-- ===================== ILMIY MANBALAR ===================== -->
-    <section id="ilmiy-manbalar">
-      <a href="#bosh-sahifa" class="back">← Bosh sahifa</a>
-      <h2>Ilmiy manbalar</h2>
-      <div class="empty-state">
-        <h3>Hozirda bu xizmat mavjud emas</h3>
-        <p>Ushbu boʻlim tayyorlanmoqda.</p>
-      </div>
-    </section>
-
-    <!-- ===================== HISOB-KITOBLAR ===================== -->
-    <section id="hisob-kitoblar">
-      <a href="#bosh-sahifa" class="back">← Bosh sahifa</a>
-      <div class="eyebrow">AMALIY VOSITALAR</div>
-      <h2>Hisob-kitoblar</h2>
-      <p class="sub">Kimyoviy hisoblash va tajriba tayyorgarligi</p>
-
-      <!-- Hisoblagichlar tugmalari. Bosilganda nima boʻlishi views.js / app.js da yoziladi -->
-      <nav aria-label="Hisoblagichlar">
-        <button type="button" class="btn" data-calc="acid">1. Kislota-asos titrlash hisob-kitobi</button>
-        <button type="button" class="btn" data-calc="lab">2. Tajriba tayyorgarligi</button>
-        <button type="button" class="btn" data-calc="chloride">3. Xlor miqdori (tuproqli eritmada)</button>
-        <!-- Boʻlim nomi hali tasdiqlanmagan: "Bufer eritma tayyorlash (pH)" yoki "Kam oʻzgaruvchan eritma" -->
-        <button type="button" class="btn" data-calc="buffer">4. Bufer eritma tayyorlash (pH)</button>
-
-        <div class="utility-links">
-          <button type="button" class="btn s" data-calc="hist">Saqlangan hisoblar</button>
-          <button type="button" class="btn s" data-calc="tests">Hisoblash testlari</button>
+    <main id="app">
+      <section id="bosh-sahifa" class="page">
+        <div class="hero">
+          <div class="eyebrow">KIMYO UCHUN ILMIY VA TAʼLIMIY MAKON</div>
+          <h1>Oʻzbekiston Kimyogarlar Jamiyati</h1>
+          <p class="hero-copy">Kimyo fanini oʻrganish, ilmiy izlanish va amaliy hisob-kitoblar uchun yagona raqamli muhit.</p>
         </div>
-      </nav>
+        <article class="card">
+          <div class="eyebrow">LOYIHA</div>
+          <h2>Oʻzbekiston Kimyogarlar Jamiyati</h2>
+          <p>Oʻzbekiston Kimyogarlar Jamiyati — mamlakatimizda kimyo fanini rivojlantirish, kimyogarlar va kimyo sohasiga qiziquvchi yoshlarni birlashtirish, ilmiy hamkorlikni kengaytirish hamda kimyo taʼlimi va ilmiy tadqiqotlarni qoʻllab-quvvatlashga qaratilgan tashabbus.</p>
+        </article>
+        <div class="section-grid">
+          <a class="section-card" href="#ilmiy-tadqiqotlar"><span class="section-icon">⚗</span><strong>Ilmiy tadqiqotlar</strong><span class="section-desc">Izlanishlar va ilmiy loyihalar</span></a>
+          <a class="section-card" href="#hisob-kitoblar"><span class="section-icon">∑</span><strong>Hisob-kitoblar</strong><span class="section-desc">Kimyoviy hisoblash vositalari</span></a>
+          <a class="section-card" href="#manbalar"><span class="section-icon">▤</span><strong>Manbalar</strong><span class="section-desc">Kitoblar va oʻquv materiallari</span></a>
+          <a class="section-card primary-card" href="#oyin"><span class="section-icon">◇</span><strong>Oʻyin</strong><span class="section-desc">Kimyo olamiga kirish</span></a>
+        </div>
+      </section>
 
-      <!-- Tanlangan hisoblagich shu yerga JavaScript orqali chiziladi -->
-      <div id="calc-root" aria-live="polite"></div>
-    </section>
+      <section id="ilmiy-tadqiqotlar" class="page hidden">
+        <a class="back" href="#bosh-sahifa">← Bosh sahifa</a><h2>Ilmiy tadqiqotlar</h2>
+        <div class="empty-state"><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>
+      </section>
 
-  </main>
+      <section id="manbalar" class="page hidden">
+        <a class="back" href="#bosh-sahifa">← Bosh sahifa</a><h2>Manbalar</h2>
+        <div class="empty-state"><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>
+      </section>
 
-  <!-- ===================== PASTKI YOZUV ===================== -->
-  <footer class="site-footer">
-    <p>Oʻzbekiston Kimyogarlar Jamiyati. Rasmiy mualliflik huquqlari hali olinmagan. Ammo sizdan axloqni saqlagan holda muallif huquqlarni buzmaslik iltimos qilinadi.</p>
-  </footer>
+      <section id="hisob-kitoblar" class="page hidden">
+        <a class="back" href="#bosh-sahifa">← Bosh sahifa</a><div class="eyebrow">AMALIY VOSITALAR</div><h2>Hisob-kitoblar</h2>
+        <p class="muted">Mavjud hisob-kitoblar saqlangan holda yangi interfeysga joylashtirildi.</p>
+        <div class="card">
+          <h3>Kislota-asos titrlash hisob-kitobi</h3>
+          <label for="acid-vb">NaOH hajmi (mL)</label><input id="acid-vb" type="number" min="0" step="any" value="25">
+          <label for="acid-cb">NaOH konsentratsiyasi (mol/L)</label><input id="acid-cb" type="number" min="0" step="any" value="0.1">
+          <label for="acid-va">Kislota namunasi hajmi (mL)</label><input id="acid-va" type="number" min="0" step="any" value="25">
+          <label for="acid-n">Kislota asosligi (neytrallanadigan H⁺ soni)</label><input id="acid-n" type="number" min="1" max="3" step="1" value="1">
+          <button id="acid-calc" class="btn" type="button">Hisoblash</button><div id="acid-result" class="result" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h3>Eritma tayyorlash</h3>
+          <label for="formula">Modda formulasi (masalan, NaCl)</label><input id="formula" value="NaCl">
+          <label for="solution-c">Kerakli konsentratsiya (mol/L)</label><input id="solution-c" type="number" min="0" step="any" value="0.1">
+          <label for="solution-v">Eritma hajmi (mL)</label><input id="solution-v" type="number" min="0" step="any" value="250">
+          <label for="purity">Modda tozaligi (%)</label><input id="purity" type="number" min="0.01" max="100" step="any" value="100">
+          <button id="solution-calc" class="btn" type="button">Hisoblash</button><div id="solution-result" class="result" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h3>Tuproq eritmasidagi xlor miqdori</h3>
+          <p class="muted">Bu hisoblagich keyingi bosqichda laboratoriya usuli va titrlash maʼlumotlari bilan toʻliq ulanadi.</p>
+          <div class="notice">Hozircha hisoblash moduli qayta tekshirilmoqda.</div>
+        </div>
+        <div class="card">
+          <h3>Bufer eritma tayyorlash (pH)</h3>
+          <p class="muted">Bu modulning kimyoviy modeli alohida tekshiruvdan keyin ulanadi.</p>
+          <div class="notice">Hozircha hisoblash moduli qayta tekshirilmoqda.</div>
+        </div>
+      </section>
 
-  <!-- Skriptlar: tartib muhim (data → chem → views → app). Hozircha fayllar boʻsh -->
-  <script src="data.js"></script>
-  <script src="chem.js"></script>
-  <script src="views.js"></script>
-  <script src="app.js"></script>
+      <section id="oyin" class="page hidden">
+        <a class="back" href="#bosh-sahifa">← Bosh sahifa</a>
+        <div class="game-heading"><div><div class="eyebrow">TAʼLIMIY YOʻNALISH</div><h2>Kimyo olami</h2><p id="world-time" class="muted"></p></div><div class="score-chip">Baho: <strong id="game-score">0</strong></div></div>
+        <div id="game-wrap"><div id="game-canvas"></div><div class="game-hud"><p id="game-hint">Yoʻnalish tugmalari bilan harakatlaning. Uyga yaqinlashib, Enter tugmasini bosing.</p><div class="controls"><button data-move="forward">↑</button><button data-move="left">←</button><button data-move="back">↓</button><button data-move="right">→</button><button id="enter-house" class="btn small">Enter</button></div></div></div>
+        <div class="house-grid">
+          <button class="house-card" data-house="problems">Masalalar uyi</button>
+          <button class="house-card" data-house="theory">Nazariya uyi</button>
+          <button class="house-card" data-house="reactions">Reaksiyalar uyi</button>
+          <button class="house-card" data-house="experiments">Tajribaxona</button>
+        </div>
+        <div id="game-task" class="card hidden"></div>
+      </section>
+
+      <section id="hisob" class="page hidden">
+        <a class="back" href="#bosh-sahifa">← Bosh sahifa</a><h2>Hisob</h2>
+        <div class="card"><div class="eyebrow">FOYDALANUVCHI</div><h3 id="profile-name">—</h3><p id="profile-email" class="muted"></p></div>
+        <div class="card"><h3>Ilmiy yoʻnalish boʻyicha hisob</h3><p>Hisob mavjud emas</p></div>
+        <div class="card"><h3>Taʼlimiy yoʻnalish hisobi</h3><p>Shaxsiy hisob: <strong id="personal-score">0 baho</strong></p><h4>Umumiy hisob</h4><ol id="leaderboard"><li>Reyting hali yuklanmadi.</li></ol></div>
+        <div class="card danger-zone"><h3>Hisobni oʻchirish</h3><p>Hisobni oʻchirish funksiyasi xavfsiz server funksiyasi ulangandan keyin faollashtiriladi.</p><button class="btn secondary" disabled>Hisobni oʻchirish</button></div>
+      </section>
+    </main>
+    <footer class="site-footer">Oʻzbekiston Kimyogarlar Jamiyati · Ilm · Taʼlim · Taraqqiyot</footer>
+  </div>
+  <script src="js/app.js"></script>
 </body>
 </html>
