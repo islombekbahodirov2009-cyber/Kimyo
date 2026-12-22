@@ -166,23 +166,8 @@ window.OKJGame = (function () {
   }
 
   function _initThreeScene(containerEl) {
+    const sb = getSupabaseClient();
 
-   if (window.OKJAdventureController?.AdventureController) {
-      adventureController = new window.OKJAdventureController.AdventureController({
-  scene,
-  camera,
-  character,
-  mainWorld: world,
-  sb,
-  onReturnToMainWorld: () => {
-    const promptEl = document.getElementById("okj-interact-prompt");
-    if (promptEl) promptEl.classList.remove("visible");
-  },
-  onExitGame: exitGame,
-  onAwardScore: addScore
-});
-    }
-     
     if (typeof THREE === "undefined") {
       containerEl.innerHTML = `<div style="padding:24px;color:#fff;">Three.js kutubxonasi yuklanmadi.</div>`;
       return false;
@@ -210,6 +195,22 @@ window.OKJGame = (function () {
     world = new window.OKJWorld.ChemistryWorld(scene, camera);
     character = new window.OKJCharacter.ChemistryCharacter(scene);
 
+    if (window.OKJAdventureController?.AdventureController) {
+      adventureController = new window.OKJAdventureController.AdventureController({
+        scene,
+        camera,
+        character,
+        mainWorld: world,
+        sb,
+        onReturnToMainWorld: () => {
+          const promptEl = document.getElementById("okj-interact-prompt");
+          if (promptEl) promptEl.classList.remove("visible");
+        },
+        onExitGame: exitGame,
+        onAwardScore: addScore
+      });
+    }
+
     const isDay = isDaytimeInTashkent();
     world.applyTimeOfDay(isDay);
     const timeLabel = document.getElementById("okj-time-label");
@@ -218,7 +219,6 @@ window.OKJGame = (function () {
     restoreLocalGameState();
     updateScoreUI();
 
-    const sb = getSupabaseClient();
     questionsManager = new window.OKJQuestions.QuestionSessionManager({
       sb,
       overlayEl: document.getElementById("okj-question-overlay"),
@@ -236,6 +236,14 @@ window.OKJGame = (function () {
         activeHouseId = null;
       }
     });
+
+    const loader = document.getElementById("okj-game-loader");
+    if (loader) {
+      setTimeout(() => loader.classList.add("hidden"), 250);
+    }
+
+    return true;
+  }
 
     const loader = document.getElementById("okj-game-loader");
     if (loader) {
