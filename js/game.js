@@ -557,15 +557,28 @@ window.OKJGame = (function () {
   async function recordAttemptInSupabase(points, meta = {}) {
     try {
       const sb = getSupabaseClient();
-      if (!sb) return;
+      if (!sb) {
+        console.warn("Supabase client topilmadi");
+        return;
+      }
 
-      const { data: sessRes } = await sb.auth.getSession();
+      const { data: sessRes, error: sessErr } = await sb.auth.getSession();
+      if (sessErr) {
+        console.warn("getSession xatosi:", sessErr.message);
+      }
+
       let user = sessRes?.session?.user || null;
       if (!user) {
         const { data: userRes, error: authErr } = await sb.auth.getUser();
-        if (!authErr) user = userRes?.user || null;
+        if (authErr) {
+          console.warn("getUser xatosi:", authErr.message);
+        }
+        user = userRes?.user || null;
       }
-      if (!user) return;
+      if (!user) {
+        console.warn("Foydalanuvchi aniqlanmadi (user null) — game_attempts yozilmadi");
+        return;
+      }
 
       const payload = {
         user_id: user.id,
@@ -578,9 +591,11 @@ window.OKJGame = (function () {
         time_spent_sec: Number(meta.timeSpentSec) || 0
       };
 
-      const { error } = await sb.from("game_attempts").insert(payload);
+      const { data, error } = await sb.from("game_attempts").insert(payload).select();
       if (error) {
-        console.warn("game_attempts yozishda xato:", error.message);
+        console.warn("game_attempts yozishda xato:", error.message, error.details, error.hint);
+      } else {
+        console.log("game_attempts yozildi:", data);
       }
     } catch (err) {
       console.warn("game_attempts yozishda kutilmagan xato:", err);
