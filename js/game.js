@@ -476,12 +476,6 @@ window.OKJGame = (function () {
       if (loader) loader.classList.add("hidden");
     }
 
-    // Brauzer Fullscreen API (agar ruxsat berilsa)
-    try {
-      if (document.fullscreenEnabled && !document.fullscreenElement && root.requestFullscreen) {
-        await root.requestFullscreen().catch(() => {});
-      }
-    } catch (_fsErr) {}
 
     handleResize();
     _startLoop();
