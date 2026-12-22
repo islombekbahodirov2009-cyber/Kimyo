@@ -7,6 +7,14 @@
   <meta name="google-site-verification" content="9BTENuwSMUPDzgXghJaHfM6VR_ZG_OQ-nmbcjFM9O1U" />
   <title>Oʻzbekiston Kimyogarlar Jamiyati</title>
 
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+</script>
+  
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -192,12 +200,55 @@
   <script src="js/data.js"></script>
   <script src="js/chem.js"></script>
   <script src="js/views.js"></script>
-  <script src="js/game-character.js"></script>
-  <script src="js/game-world.js"></script>
   <script src="js/game-questions.js"></script>
   <script src="js/game-report.js"></script>
   <script src="js/game.js"></script>
   <script src="js/app.js"></script>
+  <script type="module">
+  import { openGame, registerHouseUI } from "./js/game.js";
+
+  const sharedOverlay = document.createElement("div");
+  sharedOverlay.id = "okj-house-modal";
+  sharedOverlay.className = "okj-modal hidden";
+  sharedOverlay.innerHTML = `<div id="okj-house-modal-card" class="okj-modal-card"></div>`;
+  document.body.appendChild(sharedOverlay);
+
+  const sharedCard = document.getElementById("okj-house-modal-card");
+  let activeManager = null;
+
+  ["problems", "theory", "reactions"].forEach((houseId) => {
+    registerHouseUI(houseId, ({ house, supabase, close, refreshScore }) => {
+      if (!activeManager && window.OKJQuestions?.QuestionSessionManager) {
+        activeManager = new window.OKJQuestions.QuestionSessionManager({
+          sb: supabase || window.sb,
+          overlayEl: sharedOverlay,
+          cardEl: sharedCard,
+          onScoreUpdated: () => {
+            refreshScore?.();
+            if (typeof window.refreshGameReport === "function") {
+              window.refreshGameReport();
+            }
+          },
+          onClose: () => {
+            close?.();
+          }
+        });
+      }
+      if (activeManager) {
+        activeManager.openHouse(house.id);
+      }
+      return () => {
+        activeManager?.clearTimer?.();
+        sharedOverlay.classList.add("hidden");
+        sharedCard.innerHTML = "";
+      };
+    });
+  });
+
+  window.OKJNewGame = {
+    open: (opts = {}) => openGame({ supabase: window.sb, ...opts })
+  };
+</script>
   <script>
     (function () {
       const btn = document.getElementById("delete-account-btn");
