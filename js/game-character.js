@@ -537,6 +537,32 @@ window.OKJCharacter = (function () {
       }
     }
 
+setHeldItemVisual(colorHex = 0xffffff) {
+      this.clearHeldItemVisual();
+      const hand = this.parts?.rightArm?.hand;
+      if (!hand) return;
+
+      const bottle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 0.22, 12),
+        new THREE.MeshStandardMaterial({
+          color: colorHex,
+          roughness: 0.35
+        })
+      );
+      bottle.position.set(0, -0.14, 0.04);
+      bottle.name = "heldBottleMesh";
+      hand.add(bottle);
+    }
+
+    clearHeldItemVisual() {
+      const hand = this.parts?.rightArm?.hand;
+      if (!hand) return;
+      const existing = hand.getObjectByName("heldBottleMesh");
+      if (existing) {
+        hand.remove(existing);
+      }
+    }
+     
     dispose() {
       if (this.mixer) {
         this.mixer.stopAllAction();
