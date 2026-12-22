@@ -152,6 +152,8 @@ function showPage(id) {
   }
 }
 
+window.showPage = showPage;
+
 function onHash() {
   const id = decodeURIComponent(
     location.hash.replace(/^#/, "")
@@ -351,19 +353,24 @@ function initCalculators() {
    ============================================================ */
 
 function initGame() {
-  if (window.OKJNewGame && typeof window.OKJNewGame.open === "function") {
-    window.OKJNewGame.open({
-      supabase: sb,
-      onExit: () => {
-        if (location.hash === "#oyin") {
-          location.hash = "#bosh-sahifa";
-        }
+  const opts = {
+    supabase: sb,
+    onExit: () => {
+      if (location.hash === "#oyin") {
+        location.hash = "#bosh-sahifa";
+      } else {
+        showPage("bosh-sahifa");
       }
-    });
+    }
+  };
+
+  if (window.OKJGame && typeof window.OKJGame.open === "function") {
+    window.OKJGame.open(opts);
     return;
   }
-  if (window.OKJGame && typeof window.OKJGame.open === "function") {
-    window.OKJGame.open();
+
+  if (window.OKJNewGame && typeof window.OKJNewGame.open === "function") {
+    window.OKJNewGame.open(opts);
   }
 }
 
