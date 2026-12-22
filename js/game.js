@@ -169,17 +169,18 @@ window.OKJGame = (function () {
 
    if (window.OKJAdventureController?.AdventureController) {
       adventureController = new window.OKJAdventureController.AdventureController({
-        scene,
-        camera,
-        character,
-        mainWorld: world,
-        sb,
-        onReturnToMainWorld: () => {
-          const promptEl = document.getElementById("okj-interact-prompt");
-          if (promptEl) promptEl.classList.remove("visible");
-        },
-        onExitGame: exitGame
-      });
+  scene,
+  camera,
+  character,
+  mainWorld: world,
+  sb,
+  onReturnToMainWorld: () => {
+    const promptEl = document.getElementById("okj-interact-prompt");
+    if (promptEl) promptEl.classList.remove("visible");
+  },
+  onExitGame: exitGame,
+  onAwardScore: addScore
+});
     }
      
     if (typeof THREE === "undefined") {
@@ -553,6 +554,15 @@ window.OKJGame = (function () {
     }
   }
 
+function addScore(delta) {
+  const num = Number(delta) || 0;
+  if (num === 0) return;
+  score += num;
+  updateScoreUI();
+  saveLocalGameState();
+  if (reportDashboard) reportDashboard.refresh();
+}
+   
   function loadAccountDashboard() {
     const dashContainer = document.getElementById("okj-game-dashboard");
     if (!dashContainer || !window.OKJReport) return;
@@ -569,6 +579,7 @@ window.OKJGame = (function () {
   return {
     open,
     exitGame,
+    addScore,
     loadAccountDashboard
   };
 })();
