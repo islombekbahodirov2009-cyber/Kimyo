@@ -409,21 +409,3 @@ window.OKJReport = (function () {
     GameReportDashboard
   };
 })();
-
-window.refreshGameReport = function () {
-  const dashEl = document.getElementById("okj-game-dashboard");
-  const client = window.sb;
-  if (!dashEl || !client || !window.OKJReport?.GameReportDashboard) return;
-
-  if (!window._okjReportInstance) {
-    window._okjReportInstance = new window.OKJReport.GameReportDashboard({
-      sb: client,
-      containerEl: dashEl
-    });
-  }
-  window._okjReportInstance.refresh();
-};
-
-window.OKJGame = Object.assign({}, window.OKJGame, {
-  loadAccountDashboard: () => window.refreshGameReport()
-});
