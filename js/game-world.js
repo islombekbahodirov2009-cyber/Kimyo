@@ -47,6 +47,9 @@ window.OKJWorld = (function () {
 
   class ChemistryWorld {
     constructor(scene, camera) {
+// ChemistryWorld ichidagi constructor boshida:
+this.worldGroup = new THREE.Group();
+this.scene.add(this.worldGroup);
       this.scene = scene;
       this.camera = camera;
 
@@ -119,7 +122,7 @@ window.OKJWorld = (function () {
       ground.rotation.x = -Math.PI / 2;
       ground.position.y = 0;
       ground.receiveShadow = true;
-      this.scene.add(ground);
+      this.worldGroup.add(ground);
 
       // Markaziy maydon
       const plaza = new THREE.Mesh(
@@ -183,7 +186,7 @@ window.OKJWorld = (function () {
       orbital.rotation.x = Math.PI / 3;
       group.add(orbital);
 
-      this.scene.add(group);
+      this.worldGroup.add(group);
       this.animatedProps.push({ core, orbital });
 
       this._addCircleCollider(0, 0, 2.5);
@@ -221,7 +224,7 @@ window.OKJWorld = (function () {
         tree.add(crown2);
 
         tree.position.set(x, 0, z);
-        this.scene.add(tree);
+        this.worldGroup.add(tree);
 
         this._addCircleCollider(x, z, 0.55 * s);
       });
@@ -373,7 +376,7 @@ window.OKJWorld = (function () {
         label.position.set(0, height + 3.8, 0);
         houseGroup.add(label);
 
-        this.scene.add(houseGroup);
+        this.worldGroup.add(houseGroup);
 
         this.houses.push({
           id: cfg.id,
