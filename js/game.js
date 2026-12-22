@@ -2,14 +2,8 @@
 
 /* ============================================================
    O‘KJ — js/game.js
-   Asosiy 3D o‘yin boshqaruvchisi, boshqaruv va holatni saqlash
+   Asosiy 3D o‘yin boshqaruvchisi, Fullscreen, boshqaruv va holatni saqlash
    ============================================================ */
-
-import * as THREE from "three";
-
-if (!window.THREE) {
-  window.THREE = THREE;
-}
 
 window.OKJGame = (function () {
   const STATE_STORAGE_KEY = "okj_3d_game_state_v1";
@@ -18,7 +12,6 @@ window.OKJGame = (function () {
   let isInitialized = false;
   let rafId = null;
   let lastFrameTime = 0;
-  let onExitCallback = null;
 
   let scene = null;
   let camera = null;
@@ -45,8 +38,7 @@ window.OKJGame = (function () {
   let lastPointerX = 0;
   let lastPointerY = 0;
 
-  function getSupabaseClient(overrideSb = null) {
-    if (overrideSb) return overrideSb;
+  function getSupabaseClient() {
     if (window.sb) return window.sb;
     if (window.supabase && typeof window.supabase.createClient === "function") {
       return window.supabase.createClient(
@@ -80,9 +72,7 @@ window.OKJGame = (function () {
       const st = JSON.parse(raw);
       if (typeof st.score === "number") score = st.score;
       if (character && typeof st.x === "number" && typeof st.z === "number") {
-        const safe = world
-          ? world.resolveCharacterCollision(st.x, st.z, character.radius)
-          : { x: st.x, z: st.z };
+        const safe = world ? world.resolveCharacterCollision(st.x, st.z, character.radius) : { x: st.x, z: st.z };
         character.root.position.set(safe.x, 0, safe.z);
         if (typeof st.rotY === "number") character.root.rotation.y = st.rotY;
       }
@@ -174,32 +164,26 @@ window.OKJGame = (function () {
     return { section, root };
   }
 
-  function _initThreeScene(containerEl, overrideSb = null) {
-    const threeLib = window.THREE || THREE;
-    if (!threeLib) {
+  function _initThreeScene(containerEl) {
+    if (typeof THREE === "undefined") {
       containerEl.innerHTML = `<div style="padding:24px;color:#fff;">Three.js kutubxonasi yuklanmadi.</div>`;
       return false;
     }
 
-    if (!window.OKJWorld?.ChemistryWorld || !window.OKJCharacter?.ChemistryCharacter) {
-      containerEl.innerHTML = `<div style="padding:24px;color:#fff;">3D modul klasslari topilmadi (OKJWorld / OKJCharacter).</div>`;
-      return false;
-    }
-
-    scene = new threeLib.Scene();
+    scene = new THREE.Scene();
 
     const width = containerEl.clientWidth || window.innerWidth;
     const height = containerEl.clientHeight || window.innerHeight;
 
-    camera = new threeLib.PerspectiveCamera(55, width / Math.max(1, height), 0.1, 220);
+    camera = new THREE.PerspectiveCamera(55, width / Math.max(1, height), 0.1, 220);
 
-    renderer = new threeLib.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = threeLib.PCFSoftShadowMap;
-    renderer.outputColorSpace = threeLib.SRGBColorSpace;
-    renderer.toneMapping = threeLib.ACESFilmicToneMapping;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
 
     containerEl.innerHTML = "";
@@ -216,26 +200,24 @@ window.OKJGame = (function () {
     restoreLocalGameState();
     updateScoreUI();
 
-    const sb = getSupabaseClient(overrideSb);
-    if (window.OKJQuestions?.QuestionSessionManager) {
-      questionsManager = new window.OKJQuestions.QuestionSessionManager({
-        sb,
-        overlayEl: document.getElementById("okj-question-overlay"),
-        cardEl: document.getElementById("okj-question-card"),
-        onScoreUpdated: (delta) => {
-          score += Number(delta) || 0;
-          updateScoreUI();
-          saveLocalGameState();
-          if (reportDashboard) reportDashboard.refresh();
-        },
-        onClose: (houseId) => {
-          if (houseId && world) {
-            world.setDoorOpen(houseId, false);
-          }
-          activeHouseId = null;
+    const sb = getSupabaseClient();
+    questionsManager = new window.OKJQuestions.QuestionSessionManager({
+      sb,
+      overlayEl: document.getElementById("okj-question-overlay"),
+      cardEl: document.getElementById("okj-question-card"),
+      onScoreUpdated: (delta) => {
+        score += Number(delta) || 0;
+        updateScoreUI();
+        saveLocalGameState();
+        if (reportDashboard) reportDashboard.refresh();
+      },
+      onClose: (houseId) => {
+        if (houseId && world) {
+          world.setDoorOpen(houseId, false);
         }
-      });
-    }
+        activeHouseId = null;
+      }
+    });
 
     const loader = document.getElementById("okj-game-loader");
     if (loader) {
@@ -427,7 +409,7 @@ window.OKJGame = (function () {
       if (!isOpened) return;
       rafId = requestAnimationFrame(loop);
 
-      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      const dt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
 
       const overlay = document.getElementById("okj-question-overlay");
@@ -469,13 +451,11 @@ window.OKJGame = (function () {
     rafId = requestAnimationFrame(loop);
   }
 
-  async function open(opts = {}) {
-    onExitCallback = typeof opts.onExit === "function" ? opts.onExit : null;
-
+  async function open() {
     const dom = _ensureGameDOM();
     if (!dom) return;
 
-    const { section } = dom;
+    const { section, root } = dom;
     section.classList.remove("hidden");
     section.classList.add("game-fullscreen");
     document.body.classList.add("okj-in-game");
@@ -484,7 +464,7 @@ window.OKJGame = (function () {
     const containerEl = document.getElementById("okj-3d-container");
 
     if (!isInitialized) {
-      const ok = _initThreeScene(containerEl, opts.supabase || null);
+      const ok = _initThreeScene(containerEl);
       if (ok) {
         _bindInputEvents(containerEl);
         isInitialized = true;
@@ -495,6 +475,13 @@ window.OKJGame = (function () {
       const loader = document.getElementById("okj-game-loader");
       if (loader) loader.classList.add("hidden");
     }
+
+    // Brauzer Fullscreen API (agar ruxsat berilsa)
+    try {
+      if (document.fullscreenEnabled && !document.fullscreenElement && root.requestFullscreen) {
+        await root.requestFullscreen().catch(() => {});
+      }
+    } catch (_fsErr) {}
 
     handleResize();
     _startLoop();
@@ -523,11 +510,7 @@ window.OKJGame = (function () {
       }
     } catch (_fsErr) {}
 
-    if (onExitCallback) {
-      const cb = onExitCallback;
-      onExitCallback = null;
-      cb();
-    } else if (location.hash === "#oyin") {
+    if (location.hash === "#oyin") {
       location.hash = "#bosh-sahifa";
     } else if (typeof window.showPage === "function") {
       window.showPage("bosh-sahifa");
@@ -553,7 +536,3 @@ window.OKJGame = (function () {
     loadAccountDashboard
   };
 })();
-
-window.OKJNewGame = {
-  open: (opts = {}) => window.OKJGame?.open?.({ supabase: window.sb, ...opts })
-};
