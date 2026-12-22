@@ -9,7 +9,8 @@ window.OKJReport = (function () {
   const HOUSE_NAMES = {
     problems: "Masalalar uyi",
     theory: "Nazariya uyi",
-    reactions: "Reaksiyalar uyi"
+    reactions: "Reaksiyalar uyi",
+    adventure: "Kimyoviy sarguzasht"
   };
 
   function formatTotalTime(seconds) {
@@ -130,7 +131,8 @@ window.OKJReport = (function () {
       const byHouse = {
         problems: { attempts: 0, correct: 0, score: 0 },
         theory: { attempts: 0, correct: 0, score: 0 },
-        reactions: { attempts: 0, correct: 0, score: 0 }
+        reactions: { attempts: 0, correct: 0, score: 0 },
+        adventure: { attempts: 0, correct: 0, score: 0 }
       };
 
       const byTopic = {};
@@ -252,8 +254,8 @@ window.OKJReport = (function () {
         </div>
 
         <h4>Uylar bo‘yicha natijalar</h4>
-        <div class="okj-stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-          ${["problems", "theory", "reactions"]
+        <div class="okj-stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+          ${["problems", "theory", "reactions", "adventure"]
             .map((hKey) => {
               const hb = s.byHouse[hKey];
               const hAcc = hb.attempts > 0 ? Math.round((hb.correct / hb.attempts) * 100) : 0;
