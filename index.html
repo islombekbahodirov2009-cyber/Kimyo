@@ -4,17 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F2FBF6">
-  <meta name="google-site-verification" content="9BTENuwSMUPDzgXghJaHfM6VR_ZG_OQ-nmbcjFM9O1U" />
   <title>Oʻzbekiston Kimyogarlar Jamiyati</title>
-  
-<script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-    }
-  }
-</script>
-  
+
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -23,6 +14,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
   <div id="auth-screen" class="auth-wrap">
@@ -199,26 +191,12 @@
   <script src="js/data.js"></script>
   <script src="js/chem.js"></script>
   <script src="js/views.js"></script>
+  <script src="js/game-character.js"></script>
+  <script src="js/game-world.js"></script>
   <script src="js/game-questions.js"></script>
   <script src="js/game-report.js"></script>
+  <script src="js/game.js"></script>
   <script src="js/app.js"></script>
-
-  <script type="module">
-    import "./js/util.js";
-    import "./js/textures.js";
-    import "./js/physics.js";
-    import "./js/houses.js";
-    import "./js/world.js";
-    import "./js/character.js";
-    import "./js/controls.js";
-    import "./js/game-api.js";
-    import "./js/game.js";
-
-    window.OKJNewGame = {
-      open: (opts = {}) => window.OKJGame?.open?.(opts)
-    };
-  </script>
-
   <script>
     (function () {
       const btn = document.getElementById("delete-account-btn");
@@ -271,6 +249,6 @@
         }
       });
     })();
-  </script>  
+  </script>
 </body>
 </html>
