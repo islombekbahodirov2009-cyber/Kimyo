@@ -475,7 +475,7 @@ window.OKJAdventureController = (function () {
           Massani kiriting (g):
         </label>
         <input id="okj-scale-mass-input" type="number" step="0.001" min="0" value="${currentVal}"
-          placeholder="Masalan: 2.554"
+          placeholder="Masalan: 1.500"
           style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border,#cbd5e1);font-size:1rem;" />
         <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;">
           <button type="button" class="okj-btn primary" id="okj-scale-take-btn">Ushbu massadagi moddani olish</button>
