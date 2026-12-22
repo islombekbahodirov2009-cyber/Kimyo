@@ -554,13 +554,50 @@ window.OKJGame = (function () {
     }
   }
 
-  function addScore(delta) {
+  async function recordAttemptInSupabase(points, meta = {}) {
+    try {
+      const sb = getSupabaseClient();
+      if (!sb) return;
+
+      const { data: sessRes } = await sb.auth.getSession();
+      let user = sessRes?.session?.user || null;
+      if (!user) {
+        const { data: userRes, error: authErr } = await sb.auth.getUser();
+        if (!authErr) user = userRes?.user || null;
+      }
+      if (!user) return;
+
+      const payload = {
+        user_id: user.id,
+        house_type: meta.houseType || "adventure",
+        topic: meta.topic || "1-tajribaxona: NaCl eritmasi",
+        difficulty: meta.difficulty || "medium",
+        is_correct: true,
+        score_earned: points,
+        max_score: meta.maxScore || points,
+        time_spent_sec: Number(meta.timeSpentSec) || 0
+      };
+
+      const { error } = await sb.from("game_attempts").insert(payload);
+      if (error) {
+        console.warn("game_attempts yozishda xato:", error.message);
+      }
+    } catch (err) {
+      console.warn("game_attempts yozishda kutilmagan xato:", err);
+    }
+  }
+
+  function addScore(delta, meta = {}) {
     const num = Number(delta) || 0;
     if (num === 0) return;
+
     score += num;
     updateScoreUI();
     saveLocalGameState();
-    if (reportDashboard) reportDashboard.refresh();
+
+    recordAttemptInSupabase(num, meta).then(() => {
+      if (reportDashboard) reportDashboard.refresh();
+    });
   }
 
   function loadAccountDashboard() {
