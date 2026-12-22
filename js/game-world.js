@@ -32,16 +32,16 @@ window.OKJWorld = (function () {
       style: "pavilion" // Zamonaviy pavilyon (ikki nishabli tom + gumbaz/shisha)
     },
     {
-      id: "adventure",
-      title: "SARGUZASHTLAR UYI",
-      subtitle: "Qani, kimyoviy sarguzashtlarga tayyormisiz? Bu oson emas!",
-      x: 0,
-      z: 22,
-      rotationY: Math.PI,
-      wallColor: 0xe4daf0,
-      trimColor: 0x5b3a82,
-      roofColor: 0x6d439c,
-      style: "lab" // Laboratoriya uslubidagi bino (silindrik minora + kimyo bezaklari)
+  id: "adventure",
+  title: "KIMYOVIY SARGUZASHT",
+  subtitle: "Amaliy tajribaxonalar va kimyoviy kvestlar",
+  x: 0,
+  z: 22,
+  rotationY: Math.PI,
+  wallColor: 0xe4daf0,
+  trimColor: 0x5b3a82,
+  roofColor: 0x6d439c,
+  style: "lab" // Laboratoriya uslubidagi bino (silindrik minora + kimyo bezaklari)
     }
   ];
 
