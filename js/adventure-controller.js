@@ -9,15 +9,15 @@
 window.OKJAdventureController = (function () {
   class AdventureController {
     constructor({ scene, camera, character, mainWorld, sb, onReturnToMainWorld, onExitGame, onAwardScore }) {
-  this.scene = scene;
-  this.camera = camera;
-  this.character = character;
-  this.mainWorld = mainWorld;
-  this.sb = sb;
-  this.onReturnToMainWorld = onReturnToMainWorld;
-  this.onExitGame = onExitGame;
-  this.onAwardScore = onAwardScore;
-  this.scoreAwardedForRoom1 = false;
+      this.scene = scene;
+      this.camera = camera;
+      this.character = character;
+      this.mainWorld = mainWorld;
+      this.sb = sb;
+      this.onReturnToMainWorld = onReturnToMainWorld;
+      this.onExitGame = onExitGame;
+      this.onAwardScore = onAwardScore;
+      this.scoreAwardedForRoom1 = false;
 
       this.active = false;
       this.currentRoom = null;
@@ -53,6 +53,15 @@ window.OKJAdventureController = (function () {
           </div>
         `;
         root.appendChild(hud);
+      }
+
+      if (!document.getElementById("okj-adv-action-bar")) {
+        const actions = document.createElement("div");
+        actions.id = "okj-adv-action-bar";
+        actions.className = "okj-adv-action-bar hidden";
+        actions.style.cssText =
+          "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:35;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:94vw;";
+        root.appendChild(actions);
       }
 
       if (!document.getElementById("okj-adv-toast")) {
@@ -128,6 +137,7 @@ window.OKJAdventureController = (function () {
       this.uiMode = "none";
       this._syncHeldUI();
       this._setTimerUI(null);
+      this._syncActionBar();
       this._closeModal();
 
       // Asosiy tashqi olam obyektlarini yashirish
@@ -175,19 +185,19 @@ window.OKJAdventureController = (function () {
             onStatusMessage: (msg) => this.showToast(msg, 3500),
             onTimerTick: (sec) => this._setTimerUI(sec),
             onRoom1Completed: async () => {
-  this.showToast("Topshiriq bajarildi! Chiqish eshigi ochildi.", 4000);
-  if (!this.scoreAwardedForRoom1) {
-    this.scoreAwardedForRoom1 = true;
-    if (typeof this.onAwardScore === "function") {
-      this.onAwardScore(600);
-    }
-  }
-  const storMod = window.OKJAdventureStorage;
-  if (storMod) {
-    const res = await storMod.markRoomCompleted("room_1_nacl", roomCfg.nextRoomId || "room_2", this.sb);
-    this.progress = res.state;
-  }
-}
+              this.showToast("Topshiriq bajarildi! Chiqish eshigi ochildi.", 4000);
+              if (!this.scoreAwardedForRoom1) {
+                this.scoreAwardedForRoom1 = true;
+                if (typeof this.onAwardScore === "function") {
+                  this.onAwardScore(600);
+                }
+              }
+              const storMod = window.OKJAdventureStorage;
+              if (storMod) {
+                const res = await storMod.markRoomCompleted("room_1_nacl", roomCfg.nextRoomId || "room_2", this.sb);
+                this.progress = res.state;
+              }
+            }
           }
         });
       }
@@ -197,11 +207,140 @@ window.OKJAdventureController = (function () {
       return this.uiMode !== "none";
     }
 
+    async triggerAction(action) {
+      if (!this.active || this.uiMode !== "none") return false;
+      const ctx = this.nearbyContext;
+      if (!ctx) return false;
+
+      if (action === "open_shelf" && ctx.type === "shelf") {
+        this._openShelfModal();
+        return true;
+      }
+
+      if (action === "return_held" && ctx.type === "shelf") {
+        if (!this.heldItem) {
+          this.showToast("Qaytarish uchun qo‘lingizda modda yo‘q.");
+          return true;
+        }
+        this.heldItem = null;
+        this._syncHeldUI();
+        this._syncActionBar();
+        this.showToast("Modda javonga qaytarildi.");
+        return true;
+      }
+
+      if (action === "trash_item" && ctx.type === "trash") {
+        if (!this.heldItem) {
+          this.showToast("Uloqtirish uchun qo‘lingizda buyum yo‘q.");
+          return true;
+        }
+        this.heldItem = null;
+        this._syncHeldUI();
+        this._syncActionBar();
+        this.showToast("Buyum chiqindi chelagiga tashlandi.");
+        return true;
+      }
+
+      if (action === "open_scale" && ctx.type === "scale") {
+        if (!this.heldItem) {
+          this.showToast("Avval javondan modda oling.");
+          return true;
+        }
+        this._openScaleModal();
+        return true;
+      }
+
+      if (action === "dissolve" && ctx.type === "water") {
+        const evalRes = window.OKJAdventureData.evaluateRoom1Preparation({
+          heldItem: this.heldItem,
+          atWaterStation: true,
+          roomConfig: this.currentRoom?.config
+        });
+        if (!evalRes.ok) {
+          this.showToast(evalRes.message, 3500);
+          return true;
+        }
+        this.heldItem = null;
+        this._syncHeldUI();
+        this._syncActionBar();
+        this.currentRoom?.startDissolutionProcess();
+        return true;
+      }
+
+      if (action === "next_room" && ctx.type === "exit_door") {
+        const nextId = this.currentRoom?.config?.nextRoomId || "room_2";
+        await this.enterRoom(nextId);
+        return true;
+      }
+
+      return false;
+    }
+
+    _syncActionBar() {
+      const bar = document.getElementById("okj-adv-action-bar");
+      if (!bar) return;
+
+      if (!this.active || this.uiMode !== "none" || !this.nearbyContext) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+
+      const buttons = [];
+      const t = this.nearbyContext.type;
+
+      if (t === "shelf") {
+        buttons.push({ action: "open_shelf", label: "Ochish" });
+        if (this.heldItem) {
+          buttons.push({ action: "return_held", label: "Qaytarish" });
+        }
+      } else if (t === "trash") {
+        if (this.heldItem) {
+          buttons.push({ action: "trash_item", label: "Uloqtirish" });
+        }
+      } else if (t === "scale") {
+        if (this.heldItem) {
+          buttons.push({ action: "open_scale", label: "Tarozi" });
+        }
+      } else if (t === "water") {
+        buttons.push({ action: "dissolve", label: "Eritish" });
+      } else if (t === "exit_door") {
+        buttons.push({ action: "next_room", label: "Keyingi xona" });
+      }
+
+      if (buttons.length === 0) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+
+      bar.innerHTML = buttons
+        .map(
+          (b) => `
+            <button type="button" class="okj-btn primary" data-adv-action="${b.action}"
+              style="touch-action:manipulation;padding:10px 16px;font-weight:700;border-radius:12px;">
+              ${b.label}
+            </button>
+          `
+        )
+        .join("");
+      bar.classList.remove("hidden");
+
+      bar.querySelectorAll("[data-adv-action]").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.triggerAction(btn.dataset.advAction);
+        });
+      });
+    }
+
     /**
      * Klaviatura boshqaruvi: modal ochiq bo'lsa faqat shu modalning tugmalari ishlaydi
      */
     handleKeyDown(e) {
       if (!this.active) return false;
+      if (!e || typeof e.key !== "string") return false;
 
       const key = e.key.toLowerCase();
 
@@ -218,31 +357,19 @@ window.OKJAdventureController = (function () {
 
       if (ctx.type === "shelf" && key === "o") {
         e.preventDefault();
-        this._openShelfModal();
+        this.triggerAction("open_shelf");
         return true;
       }
 
       if (ctx.type === "shelf" && key === "q") {
         e.preventDefault();
-        if (!this.heldItem) {
-          this.showToast("Qaytarish uchun qo‘lingizda modda yo‘q.");
-          return true;
-        }
-        this.heldItem = null;
-        this._syncHeldUI();
-        this.showToast("Modda javonga qaytarildi.");
+        this.triggerAction("return_held");
         return true;
       }
 
       if (ctx.type === "trash" && key === "u") {
         e.preventDefault();
-        if (!this.heldItem) {
-          this.showToast("Uloqtirish uchun qo‘lingizda buyum yo‘q.");
-          return true;
-        }
-        this.heldItem = null;
-        this._syncHeldUI();
-        this.showToast("Buyum chiqindi chelagiga tashlandi.");
+        this.triggerAction("trash_item");
         return true;
       }
 
@@ -251,31 +378,19 @@ window.OKJAdventureController = (function () {
         if (!this.heldItem) {
           return true; // Qo'li bo'sh bo'lsa T hech narsa bajarmaydi
         }
-        this._openScaleModal();
+        this.triggerAction("open_scale");
         return true;
       }
 
       if (ctx.type === "water" && key === "e") {
         e.preventDefault();
-        const evalRes = window.OKJAdventureData.evaluateRoom1Preparation({
-          heldItem: this.heldItem,
-          atWaterStation: true,
-          roomConfig: this.currentRoom?.config
-        });
-        if (!evalRes.ok) {
-          this.showToast(evalRes.message, 3500);
-          return true;
-        }
-        this.heldItem = null;
-        this._syncHeldUI();
-        this.currentRoom?.startDissolutionProcess();
+        this.triggerAction("dissolve");
         return true;
       }
 
       if (ctx.type === "exit_door" && key === "e") {
         e.preventDefault();
-        const nextId = this.currentRoom?.config?.nextRoomId || "room_2";
-        this.enterRoom(nextId);
+        this.triggerAction("next_room");
         return true;
       }
 
@@ -288,6 +403,7 @@ window.OKJAdventureController = (function () {
       if (!modal || !card) return;
 
       this.uiMode = "shelf";
+      this._syncActionBar();
       const ids = this.currentRoom?.config?.shelfSubstanceIds || ["NaCl", "AgNO3", "KBr", "NaNO3"];
       const rowsHtml = ids
         .map((id) => {
@@ -346,6 +462,7 @@ window.OKJAdventureController = (function () {
       if (!modal || !card || !this.heldItem) return;
 
       this.uiMode = "scale";
+      this._syncActionBar();
       const currentVal = typeof this.heldItem.weighedMassG === "number" ? String(this.heldItem.weighedMassG) : "";
 
       card.innerHTML = `
@@ -390,6 +507,7 @@ window.OKJAdventureController = (function () {
       if (!modal || !card) return;
 
       this.uiMode = "unavailable";
+      this._syncActionBar();
       card.innerHTML = `
         <div class="okj-modal-header">
           <h3>Kimyoviy Sarguzasht</h3>
@@ -417,6 +535,7 @@ window.OKJAdventureController = (function () {
       this.uiMode = "none";
       const modal = document.getElementById("okj-adv-modal");
       if (modal) modal.classList.add("hidden");
+      this._syncActionBar();
     }
 
     getPromptInfo() {
@@ -459,6 +578,7 @@ window.OKJAdventureController = (function () {
       );
 
       this.nearbyContext = this.currentRoom.update(dt, this.character.root.position);
+      this._syncActionBar();
       this.currentRoom.updateCamera(dt, this.character.root.position, camYaw, camPitch, camDistance);
     }
 
@@ -467,6 +587,7 @@ window.OKJAdventureController = (function () {
       this.heldItem = null;
       this._syncHeldUI();
       this._setTimerUI(null);
+      this._syncActionBar();
       this._closeModal();
 
       if (this.currentRoom) {
