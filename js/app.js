@@ -351,6 +351,17 @@ function initCalculators() {
    ============================================================ */
 
 function initGame() {
+  if (window.OKJNewGame && typeof window.OKJNewGame.open === "function") {
+    window.OKJNewGame.open({
+      supabase: sb,
+      onExit: () => {
+        if (location.hash === "#oyin") {
+          location.hash = "#bosh-sahifa";
+        }
+      }
+    });
+    return;
+  }
   if (window.OKJGame && typeof window.OKJGame.open === "function") {
     window.OKJGame.open();
   }
