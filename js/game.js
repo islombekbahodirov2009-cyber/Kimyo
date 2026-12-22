@@ -20,7 +20,8 @@ window.OKJGame = (function () {
   let character = null;
   let questionsManager = null;
   let reportDashboard = null;
-
+  let adventureController = null;
+   
   let score = 0;
   let nearbyHouse = null;
   let activeHouseId = null;
@@ -165,6 +166,22 @@ window.OKJGame = (function () {
   }
 
   function _initThreeScene(containerEl) {
+
+   if (window.OKJAdventureController?.AdventureController) {
+      adventureController = new window.OKJAdventureController.AdventureController({
+        scene,
+        camera,
+        character,
+        mainWorld: world,
+        sb,
+        onReturnToMainWorld: () => {
+          const promptEl = document.getElementById("okj-interact-prompt");
+          if (promptEl) promptEl.classList.remove("visible");
+        },
+        onExitGame: exitGame
+      });
+    }
+     
     if (typeof THREE === "undefined") {
       containerEl.innerHTML = `<div style="padding:24px;color:#fff;">Three.js kutubxonasi yuklanmadi.</div>`;
       return false;
