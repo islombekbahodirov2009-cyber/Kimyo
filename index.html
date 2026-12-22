@@ -201,53 +201,62 @@
   <script src="js/views.js"></script>
   <script src="js/game-questions.js"></script>
   <script src="js/game-report.js"></script>
-  <script src="js/game.js"></script>
   <script src="js/app.js"></script>
+
   <script type="module">
-  import { openGame, registerHouseUI } from "./js/game.js";
+    import "./js/util.js";
+    import "./js/textures.js";
+    import "./js/physics.js";
+    import "./js/houses.js";
+    import "./js/world.js";
+    import "./js/character.js";
+    import "./js/controls.js";
+    import "./js/game-api.js";
+    import { openGame, registerHouseUI } from "./js/game.js";
 
-  const sharedOverlay = document.createElement("div");
-  sharedOverlay.id = "okj-house-modal";
-  sharedOverlay.className = "okj-modal hidden";
-  sharedOverlay.innerHTML = `<div id="okj-house-modal-card" class="okj-modal-card"></div>`;
-  document.body.appendChild(sharedOverlay);
+    const sharedOverlay = document.createElement("div");
+    sharedOverlay.id = "okj-house-modal";
+    sharedOverlay.className = "okj-modal hidden";
+    sharedOverlay.innerHTML = `<div id="okj-house-modal-card" class="okj-modal-card"></div>`;
+    document.body.appendChild(sharedOverlay);
 
-  const sharedCard = document.getElementById("okj-house-modal-card");
-  let activeManager = null;
+    const sharedCard = document.getElementById("okj-house-modal-card");
+    let activeManager = null;
 
-  ["problems", "theory", "reactions"].forEach((houseId) => {
-    registerHouseUI(houseId, ({ house, supabase, close, refreshScore }) => {
-      if (!activeManager && window.OKJQuestions?.QuestionSessionManager) {
-        activeManager = new window.OKJQuestions.QuestionSessionManager({
-          sb: supabase || window.sb,
-          overlayEl: sharedOverlay,
-          cardEl: sharedCard,
-          onScoreUpdated: () => {
-            refreshScore?.();
-            if (typeof window.refreshGameReport === "function") {
-              window.refreshGameReport();
+    ["problems", "theory", "reactions"].forEach((houseId) => {
+      registerHouseUI(houseId, ({ house, supabase, close, refreshScore }) => {
+        if (!activeManager && window.OKJQuestions?.QuestionSessionManager) {
+          activeManager = new window.OKJQuestions.QuestionSessionManager({
+            sb: supabase || window.sb,
+            overlayEl: sharedOverlay,
+            cardEl: sharedCard,
+            onScoreUpdated: () => {
+              refreshScore?.();
+              if (typeof window.refreshGameReport === "function") {
+                window.refreshGameReport();
+              }
+            },
+            onClose: () => {
+              close?.();
             }
-          },
-          onClose: () => {
-            close?.();
-          }
-        });
-      }
-      if (activeManager) {
-        activeManager.openHouse(house.id);
-      }
-      return () => {
-        activeManager?.clearTimer?.();
-        sharedOverlay.classList.add("hidden");
-        sharedCard.innerHTML = "";
-      };
+          });
+        }
+        if (activeManager) {
+          activeManager.openHouse(house.id);
+        }
+        return () => {
+          activeManager?.clearTimer?.();
+          sharedOverlay.classList.add("hidden");
+          sharedCard.innerHTML = "";
+        };
+      });
     });
-  });
 
-  window.OKJNewGame = {
-    open: (opts = {}) => openGame({ supabase: window.sb, ...opts })
-  };
-</script>
+    window.OKJNewGame = {
+      open: (opts = {}) => openGame({ supabase: window.sb, ...opts })
+    };
+  </script>
+
   <script>
     (function () {
       const btn = document.getElementById("delete-account-btn");
@@ -301,5 +310,6 @@
       });
     })();
   </script>
+  
 </body>
 </html>
