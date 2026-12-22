@@ -32,7 +32,7 @@ window.OKJWorld = (function () {
       style: "pavilion" // Zamonaviy pavilyon (ikki nishabli tom + gumbaz/shisha)
     },
     {
-      id: "reactions",
+      id: "adventure",
       title: "SARGUZASHTLAR UYI",
       subtitle: "Qani, kimyoviy sarguzashtlarga tayyormisiz? Bu oson emas!",
       x: 0,
