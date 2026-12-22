@@ -212,48 +212,10 @@
     import "./js/character.js";
     import "./js/controls.js";
     import "./js/game-api.js";
-    import { openGame, registerHouseUI } from "./js/game.js";
-
-    const sharedOverlay = document.createElement("div");
-    sharedOverlay.id = "okj-house-modal";
-    sharedOverlay.className = "okj-modal hidden";
-    sharedOverlay.innerHTML = `<div id="okj-house-modal-card" class="okj-modal-card"></div>`;
-    document.body.appendChild(sharedOverlay);
-
-    const sharedCard = document.getElementById("okj-house-modal-card");
-    let activeManager = null;
-
-    ["problems", "theory", "reactions"].forEach((houseId) => {
-      registerHouseUI(houseId, ({ house, supabase, close, refreshScore }) => {
-        if (!activeManager && window.OKJQuestions?.QuestionSessionManager) {
-          activeManager = new window.OKJQuestions.QuestionSessionManager({
-            sb: supabase || window.sb,
-            overlayEl: sharedOverlay,
-            cardEl: sharedCard,
-            onScoreUpdated: () => {
-              refreshScore?.();
-              if (typeof window.refreshGameReport === "function") {
-                window.refreshGameReport();
-              }
-            },
-            onClose: () => {
-              close?.();
-            }
-          });
-        }
-        if (activeManager) {
-          activeManager.openHouse(house.id);
-        }
-        return () => {
-          activeManager?.clearTimer?.();
-          sharedOverlay.classList.add("hidden");
-          sharedCard.innerHTML = "";
-        };
-      });
-    });
+    import "./js/game.js";
 
     window.OKJNewGame = {
-      open: (opts = {}) => openGame({ supabase: window.sb, ...opts })
+      open: (opts = {}) => window.OKJGame?.open?.(opts)
     };
   </script>
 
@@ -309,7 +271,6 @@
         }
       });
     })();
-  </script>
-  
+  </script>  
 </body>
 </html>
