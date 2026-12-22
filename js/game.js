@@ -21,7 +21,7 @@ window.OKJGame = (function () {
   let questionsManager = null;
   let reportDashboard = null;
   let adventureController = null;
-   
+
   let score = 0;
   let nearbyHouse = null;
   let activeHouseId = null;
@@ -236,14 +236,6 @@ window.OKJGame = (function () {
         activeHouseId = null;
       }
     });
-
-    const loader = document.getElementById("okj-game-loader");
-    if (loader) {
-      setTimeout(() => loader.classList.add("hidden"), 250);
-    }
-
-    return true;
-  }
 
     const loader = document.getElementById("okj-game-loader");
     if (loader) {
@@ -494,7 +486,7 @@ window.OKJGame = (function () {
           }
         }
       }
-       
+
       if (renderer && scene && camera) {
         renderer.render(scene, camera);
       }
@@ -507,7 +499,7 @@ window.OKJGame = (function () {
     const dom = _ensureGameDOM();
     if (!dom) return;
 
-    const { section, root } = dom;
+    const { section } = dom;
     section.classList.remove("hidden");
     section.classList.add("game-fullscreen");
     document.body.classList.add("okj-in-game");
@@ -562,15 +554,15 @@ window.OKJGame = (function () {
     }
   }
 
-function addScore(delta) {
-  const num = Number(delta) || 0;
-  if (num === 0) return;
-  score += num;
-  updateScoreUI();
-  saveLocalGameState();
-  if (reportDashboard) reportDashboard.refresh();
-}
-   
+  function addScore(delta) {
+    const num = Number(delta) || 0;
+    if (num === 0) return;
+    score += num;
+    updateScoreUI();
+    saveLocalGameState();
+    if (reportDashboard) reportDashboard.refresh();
+  }
+
   function loadAccountDashboard() {
     const dashContainer = document.getElementById("okj-game-dashboard");
     if (!dashContainer || !window.OKJReport) return;
