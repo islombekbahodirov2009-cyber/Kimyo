@@ -571,7 +571,7 @@ window.OKJGame = (function () {
         user_id: user.id,
         house_type: meta.houseType || "adventure",
         topic: meta.topic || "1-tajribaxona: NaCl eritmasi",
-        difficulty: meta.difficulty || "medium",
+        difficulty: Number.isFinite(Number(meta.difficulty)) ? Number(meta.difficulty) : 2,
         is_correct: true,
         score_earned: points,
         max_score: meta.maxScore || points,
