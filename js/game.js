@@ -249,6 +249,10 @@ window.OKJGame = (function () {
 
     window.addEventListener("keydown", (e) => {
       if (!isOpened) return;
+      if (adventureController?.active) {
+        const handled = adventureController.handleKeyDown(e);
+        if (handled) return;
+      }
       const overlay = document.getElementById("okj-question-overlay");
       const modalOpen = overlay && !overlay.classList.contains("hidden");
       if (modalOpen) {
@@ -388,7 +392,7 @@ window.OKJGame = (function () {
   }
 
   function interactWithNearbyHouse() {
-    if (!character || !world || !questionsManager) return;
+    if (!character || !world) return;
     const targetHouse = world.findNearbyHouse(character.root.position, 4.5);
     if (!targetHouse) return;
 
@@ -396,9 +400,18 @@ window.OKJGame = (function () {
     activeHouseId = targetHouse.id;
     world.setDoorOpen(targetHouse.id, true);
 
-    setTimeout(() => {
-      questionsManager.openHouse(targetHouse.id);
-    }, 240);
+    if (targetHouse.id === "adventure" && adventureController) {
+      setTimeout(() => {
+        adventureController.open();
+      }, 240);
+      return;
+    }
+
+    if (questionsManager) {
+      setTimeout(() => {
+        questionsManager.openHouse(targetHouse.id);
+      }, 240);
+    }
   }
 
   function _getCombinedMoveInput() {
@@ -436,30 +449,43 @@ window.OKJGame = (function () {
       const running = !modalOpen && (keysDown.has("shift") || mobileRunActive);
 
       if (character && world) {
-        character.update(
-          dt,
-          moveVec,
-          camYaw,
-          running,
-          (nx, nz, r) => world.resolveCharacterCollision(nx, nz, r)
-        );
-        world.update(dt);
-        world.updateCamera(dt, character.root.position, camYaw, camPitch, camDistance);
-
-        nearbyHouse = world.findNearbyHouse(character.root.position, 4.5);
         const promptEl = document.getElementById("okj-interact-prompt");
         const promptText = document.getElementById("okj-interact-text");
 
-        if (promptEl && promptText) {
-          if (nearbyHouse && !modalOpen) {
-            promptText.textContent = `${nearbyHouse.title} — Kirish`;
-            promptEl.classList.add("visible");
-          } else {
-            promptEl.classList.remove("visible");
+        if (adventureController?.active) {
+          adventureController.update(dt, moveVec, camYaw, running, camPitch, camDistance);
+          const advPrompt = adventureController.getPromptInfo();
+          if (promptEl && promptText) {
+            if (advPrompt) {
+              promptText.textContent = advPrompt;
+              promptEl.classList.add("visible");
+            } else {
+              promptEl.classList.remove("visible");
+            }
+          }
+        } else {
+          character.update(
+            dt,
+            moveVec,
+            camYaw,
+            running,
+            (nx, nz, r) => world.resolveCharacterCollision(nx, nz, r)
+          );
+          world.update(dt);
+          world.updateCamera(dt, character.root.position, camYaw, camPitch, camDistance);
+
+          nearbyHouse = world.findNearbyHouse(character.root.position, 4.5);
+          if (promptEl && promptText) {
+            if (nearbyHouse && !modalOpen) {
+              promptText.textContent = `${nearbyHouse.title} — Kirish`;
+              promptEl.classList.add("visible");
+            } else {
+              promptEl.classList.remove("visible");
+            }
           }
         }
       }
-
+       
       if (renderer && scene && camera) {
         renderer.render(scene, camera);
       }
@@ -492,13 +518,6 @@ window.OKJGame = (function () {
       const loader = document.getElementById("okj-game-loader");
       if (loader) loader.classList.add("hidden");
     }
-
-    // Brauzer Fullscreen API (agar ruxsat berilsa)
-    try {
-      if (document.fullscreenEnabled && !document.fullscreenElement && root.requestFullscreen) {
-        await root.requestFullscreen().catch(() => {});
-      }
-    } catch (_fsErr) {}
 
     handleResize();
     _startLoop();
