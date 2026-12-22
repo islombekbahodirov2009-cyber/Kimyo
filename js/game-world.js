@@ -32,26 +32,26 @@ window.OKJWorld = (function () {
       style: "pavilion" // Zamonaviy pavilyon (ikki nishabli tom + gumbaz/shisha)
     },
     {
-  id: "adventure",
-  title: "KIMYOVIY SARGUZASHT",
-  subtitle: "Amaliy tajribaxonalar va kimyoviy kvestlar",
-  x: 0,
-  z: 22,
-  rotationY: Math.PI,
-  wallColor: 0xe4daf0,
-  trimColor: 0x5b3a82,
-  roofColor: 0x6d439c,
-  style: "lab" // Laboratoriya uslubidagi bino (silindrik minora + kimyo bezaklari)
+      id: "adventure",
+      title: "KIMYOVIY SARGUZASHT",
+      subtitle: "Amaliy tajribaxonalar va kimyoviy kvestlar",
+      x: 0,
+      z: 22,
+      rotationY: Math.PI,
+      wallColor: 0xe4daf0,
+      trimColor: 0x5b3a82,
+      roofColor: 0x6d439c,
+      style: "lab" // Laboratoriya uslubidagi bino (silindrik minora + kimyo bezaklari)
     }
   ];
 
   class ChemistryWorld {
     constructor(scene, camera) {
-// ChemistryWorld ichidagi constructor boshida:
-this.worldGroup = new THREE.Group();
-this.scene.add(this.worldGroup);
       this.scene = scene;
       this.camera = camera;
+
+      this.worldGroup = new THREE.Group();
+      this.scene.add(this.worldGroup);
 
       this.colliders = []; // { minX, maxX, minZ, maxZ }
       this.houses = [];
@@ -131,7 +131,7 @@ this.scene.add(this.worldGroup);
       );
       plaza.position.y = 0.04;
       plaza.receiveShadow = true;
-      this.scene.add(plaza);
+      this.worldGroup.add(plaza);
 
       // 3 ta uyga olib boruvchi yo‘laklar
       HOUSE_CONFIGS.forEach((cfg) => {
@@ -145,7 +145,7 @@ this.scene.add(this.worldGroup);
         path.position.set(dx / 2, 0.03, dz / 2);
         path.rotation.y = Math.atan2(dx, dz);
         path.receiveShadow = true;
-        this.scene.add(path);
+        this.worldGroup.add(path);
       });
     }
 
