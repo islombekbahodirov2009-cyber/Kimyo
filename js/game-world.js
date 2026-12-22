@@ -33,8 +33,8 @@ window.OKJWorld = (function () {
     },
     {
       id: "reactions",
-      title: "REAKSIYALAR UYI",
-      subtitle: "Reaksiyalar, tenglamalar va zanjirlar",
+      title: "SARGUZASHTLAR UYI",
+      subtitle: "Qani, kimyoviy sarguzashtlarga tayyormisiz? Bu oson emas!",
       x: 0,
       z: 22,
       rotationY: Math.PI,
