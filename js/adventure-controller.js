@@ -8,14 +8,16 @@
 
 window.OKJAdventureController = (function () {
   class AdventureController {
-    constructor({ scene, camera, character, mainWorld, sb, onReturnToMainWorld, onExitGame }) {
-      this.scene = scene;
-      this.camera = camera;
-      this.character = character;
-      this.mainWorld = mainWorld;
-      this.sb = sb;
-      this.onReturnToMainWorld = onReturnToMainWorld;
-      this.onExitGame = onExitGame;
+    constructor({ scene, camera, character, mainWorld, sb, onReturnToMainWorld, onExitGame, onAwardScore }) {
+  this.scene = scene;
+  this.camera = camera;
+  this.character = character;
+  this.mainWorld = mainWorld;
+  this.sb = sb;
+  this.onReturnToMainWorld = onReturnToMainWorld;
+  this.onExitGame = onExitGame;
+  this.onAwardScore = onAwardScore;
+  this.scoreAwardedForRoom1 = false;
 
       this.active = false;
       this.currentRoom = null;
@@ -173,13 +175,19 @@ window.OKJAdventureController = (function () {
             onStatusMessage: (msg) => this.showToast(msg, 3500),
             onTimerTick: (sec) => this._setTimerUI(sec),
             onRoom1Completed: async () => {
-              this.showToast("Topshiriq bajarildi! Chiqish eshigi ochildi.", 4000);
-              const storMod = window.OKJAdventureStorage;
-              if (storMod) {
-                const res = await storMod.markRoomCompleted("room_1_nacl", roomCfg.nextRoomId || "room_2", this.sb);
-                this.progress = res.state;
-              }
-            }
+  this.showToast("Topshiriq bajarildi! Chiqish eshigi ochildi.", 4000);
+  if (!this.scoreAwardedForRoom1) {
+    this.scoreAwardedForRoom1 = true;
+    if (typeof this.onAwardScore === "function") {
+      this.onAwardScore(600);
+    }
+  }
+  const storMod = window.OKJAdventureStorage;
+  if (storMod) {
+    const res = await storMod.markRoomCompleted("room_1_nacl", roomCfg.nextRoomId || "room_2", this.sb);
+    this.progress = res.state;
+  }
+}
           }
         });
       }
