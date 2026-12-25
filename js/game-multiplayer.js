@@ -2,19 +2,34 @@
 
 /* ============================================================
    O‘KJ — js/game-multiplayer.js
-   4-bosqich: Supabase Realtime (Presence + Broadcast) orqali
-   boshqa o‘yinchilarni 3D dunyoda ko‘rsatish, ularning
-   avatarini, harakatini va ro‘yxatda o‘tgan ismini sinxronlash
+   Supabase Realtime (Presence + Broadcast) orqali boshqa
+   o‘yinchilarni 3D dunyoda ko‘rsatish, avatar/ism/harakatni
+   sinxronlash va "So‘zxona" funksiyasi
    ============================================================ */
 
 window.OKJMultiplayer = (function () {
   const CHANNEL_NAME = "okj-3d-chemistry-world-v1";
   const BROADCAST_INTERVAL_MS = 90;
+  const MAX_MESSAGE_LEN = 160;
+  const MAX_HISTORY_ITEMS = 40;
 
   function sanitizeName(raw, fallback = "Ishtirokchi") {
     if (typeof raw !== "string") return fallback;
     const cleaned = raw.replace(/\s+/g, " ").trim().slice(0, 32);
     return cleaned || fallback;
+  }
+
+  function sanitizeMessage(raw) {
+    if (typeof raw !== "string") return "";
+    return raw.replace(/\s+/g, " ").trim().slice(0, MAX_MESSAGE_LEN);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function extractUserName(user) {
@@ -132,7 +147,6 @@ window.OKJMultiplayer = (function () {
     skull.castShadow = true;
     head.add(skull);
 
-    // Ko‘zlar
     const eyeMat = new THREE.MeshStandardMaterial({ color: 0x161210, roughness: 0.25 });
     [-0.075, 0.075].forEach((ex) => {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 12), eyeMat);
@@ -247,75 +261,422 @@ window.OKJMultiplayer = (function () {
 
       this.channel = null;
       this.connected = false;
-      this.clientId = `okj_${Math.random().toString(36).slice(2, 10)}`;
+
+      let tabId = null;
+      try {
+        tabId = sessionStorage.getItem("okj_mp_tab_id");
+        if (!tabId) {
+          tabId = Math.random().toString(36).slice(2, 9);
+          sessionStorage.setItem("okj_mp_tab_id", tabId);
+        }
+      } catch (_e) {
+        tabId = Math.random().toString(36).slice(2, 9);
+      }
+
+      this.clientId = `guest_${tabId}`;
       this.playerName = "Mehmon kimyogar";
-      this.remotes = new Map(); // id -> rig
+      this.remotes = new Map();
       this.lastBroadcastAt = 0;
+
+      // So‘zxona holati va UI elementlari
+      this.chatOpen = false;
+      this.messages = [];
+      this.uiBuilt = false;
+      this.triggerBtn = null;
+      this.panelEl = null;
+      this.listEl = null;
+      this.inputEl = null;
+      this.sendBtn = null;
+      this.badgeEl = null;
+      this.unreadCount = 0;
+    }
+
+    _ensureSozxonaStyles() {
+      if (document.getElementById("okj-sozxona-styles")) return;
+      const style = document.createElement("style");
+      style.id = "okj-sozxona-styles";
+      style.textContent = `
+        .okj-sozxona-trigger {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          cursor: pointer;
+        }
+        .okj-sozxona-badge {
+          min-width: 18px;
+          height: 18px;
+          padding: 0 5px;
+          border-radius: 999px;
+          background: #22a36b;
+          color: #ffffff;
+          font-size: 0.72rem;
+          font-weight: 800;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .okj-sozxona-badge.hidden {
+          display: none !important;
+        }
+        .okj-sozxona-panel {
+          position: fixed;
+          left: 16px;
+          bottom: 72px;
+          z-index: 10020;
+          width: min(360px, calc(100vw - 32px));
+          max-height: 310px;
+          display: flex;
+          flex-direction: column;
+          background: rgba(11, 27, 39, 0.92);
+          color: #f2f8fc;
+          border: 1px solid rgba(124, 198, 254, 0.32);
+          border-radius: 16px;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+          backdrop-filter: blur(8px);
+          overflow: hidden;
+        }
+        .okj-sozxona-panel.hidden {
+          display: none !important;
+        }
+        .okj-sozxona-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 14px;
+          font-weight: 800;
+          font-size: 0.92rem;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+          background: rgba(255, 255, 255, 0.04);
+        }
+        .okj-sozxona-close {
+          border: none;
+          background: rgba(255, 255, 255, 0.1);
+          color: #fff;
+          border-radius: 8px;
+          padding: 3px 8px;
+          cursor: pointer;
+          font-weight: 700;
+        }
+        .okj-sozxona-list {
+          flex: 1 1 auto;
+          overflow-y: auto;
+          padding: 10px 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          min-height: 120px;
+          max-height: 190px;
+          font-size: 0.85rem;
+        }
+        .okj-sozxona-empty {
+          color: #9ec0d6;
+          font-size: 0.8rem;
+          text-align: center;
+          padding: 16px 6px;
+        }
+        .okj-sozxona-msg {
+          line-height: 1.35;
+          word-break: break-word;
+        }
+        .okj-sozxona-author {
+          font-weight: 800;
+          color: #7ee8be;
+          margin-right: 6px;
+        }
+        .okj-sozxona-text {
+          color: #f2f8fc;
+        }
+        .okj-sozxona-form {
+          display: flex;
+          gap: 6px;
+          padding: 10px;
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
+          background: rgba(6, 16, 24, 0.65);
+        }
+        .okj-sozxona-input {
+          flex: 1 1 auto;
+          min-width: 0;
+          border: 1px solid rgba(124, 198, 254, 0.35);
+          border-radius: 10px;
+          padding: 8px 10px;
+          background: rgba(255, 255, 255, 0.08);
+          color: #ffffff;
+          font-size: 0.86rem;
+          outline: none;
+        }
+        .okj-sozxona-input:focus {
+          border-color: #7ee8be;
+          background: rgba(255, 255, 255, 0.13);
+        }
+        .okj-sozxona-send {
+          border: none;
+          border-radius: 10px;
+          padding: 8px 12px;
+          background: #1b8a5a;
+          color: #ffffff;
+          font-weight: 800;
+          font-size: 0.84rem;
+          cursor: pointer;
+          flex: 0 0 auto;
+        }
+        .okj-sozxona-send:hover {
+          background: #22a36b;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    _buildSozxonaDOM() {
+      this._ensureSozxonaStyles();
+      const gameRoot = document.getElementById("okj-game-root") || document.body;
+
+      if (!this.triggerBtn) {
+        const hudGroup = document.querySelector("#okj-game-root .okj-hud-group");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "okj-sozxona-btn";
+        btn.className = "okj-hud-pill okj-sozxona-trigger";
+        btn.setAttribute("aria-label", "So‘zxona");
+        btn.innerHTML = `
+          <span>So‘zxona</span>
+          <span id="okj-sozxona-badge" class="okj-sozxona-badge hidden">0</span>
+        `;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.toggleChat();
+        });
+        if (hudGroup) {
+          hudGroup.appendChild(btn);
+        } else {
+          gameRoot.appendChild(btn);
+        }
+        this.triggerBtn = btn;
+        this.badgeEl = btn.querySelector("#okj-sozxona-badge");
+      }
+
+      if (!this.panelEl) {
+        const panel = document.createElement("div");
+        panel.id = "okj-sozxona-panel";
+        panel.className = "okj-sozxona-panel hidden";
+        panel.setAttribute("role", "region");
+        panel.setAttribute("aria-label", "So‘zxona");
+        panel.innerHTML = `
+          <div class="okj-sozxona-head">
+            <span>So‘zxona</span>
+            <button type="button" id="okj-sozxona-close" class="okj-sozxona-close" aria-label="So‘zxonani yopish">✕</button>
+          </div>
+          <div id="okj-sozxona-list" class="okj-sozxona-list">
+            <div class="okj-sozxona-empty">Xabarlar shu yerda ko‘rinadi.</div>
+          </div>
+          <form id="okj-sozxona-form" class="okj-sozxona-form" autocomplete="off">
+            <input
+              type="text"
+              id="okj-sozxona-input"
+              class="okj-sozxona-input"
+              maxlength="${MAX_MESSAGE_LEN}"
+              placeholder="Xabar yozing..."
+              aria-label="So‘zxonada xabar yozish"
+            />
+            <button type="submit" id="okj-sozxona-send" class="okj-sozxona-send">Yuborish</button>
+          </form>
+        `;
+
+        // Input ichida bosilgan tugmalar o‘yin boshqaruviga (W/A/S/D, Space, E, Shift) o‘tmasligi uchun
+        const stopGameKeys = (e) => {
+          e.stopPropagation();
+        };
+        panel.addEventListener("pointerdown", (e) => e.stopPropagation());
+        panel.addEventListener("keydown", stopGameKeys);
+        panel.addEventListener("keyup", stopGameKeys);
+
+        panel.querySelector("#okj-sozxona-close")?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.setChatOpen(false);
+        });
+
+        const form = panel.querySelector("#okj-sozxona-form");
+        const input = panel.querySelector("#okj-sozxona-input");
+        form?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!input) return;
+          const clean = sanitizeMessage(input.value);
+          if (!clean) return;
+          this.sendChatMessage(clean);
+          input.value = "";
+        });
+
+        gameRoot.appendChild(panel);
+        this.panelEl = panel;
+        this.listEl = panel.querySelector("#okj-sozxona-list");
+        this.inputEl = input;
+        this.sendBtn = panel.querySelector("#okj-sozxona-send");
+      }
+
+      this.uiBuilt = true;
+    }
+
+    isTypingInChat() {
+      if (!this.chatOpen || !this.inputEl) return false;
+      return document.activeElement === this.inputEl;
+    }
+
+    setChatOpen(open) {
+      this._buildSozxonaDOM();
+      this.chatOpen = Boolean(open);
+      if (!this.panelEl) return;
+
+      if (this.chatOpen) {
+        this.panelEl.classList.remove("hidden");
+        this.unreadCount = 0;
+        this._updateBadge();
+        setTimeout(() => this.inputEl?.focus(), 20);
+      } else {
+        this.panelEl.classList.add("hidden");
+        if (document.activeElement === this.inputEl) {
+          this.inputEl?.blur();
+        }
+      }
+    }
+
+    toggleChat() {
+      this.setChatOpen(!this.chatOpen);
+    }
+
+    _updateBadge() {
+      if (!this.badgeEl) return;
+      if (!this.chatOpen && this.unreadCount > 0) {
+        this.badgeEl.textContent = String(Math.min(this.unreadCount, 99));
+        this.badgeEl.classList.remove("hidden");
+      } else {
+        this.badgeEl.textContent = "0";
+        this.badgeEl.classList.add("hidden");
+      }
+    }
+
+    _renderMessages() {
+      if (!this.listEl) return;
+      if (!this.messages.length) {
+        this.listEl.innerHTML = `<div class="okj-sozxona-empty">Xabarlar shu yerda ko‘rinadi.</div>`;
+        return;
+      }
+
+      this.listEl.innerHTML = this.messages
+        .map(
+          (m) => `
+            <div class="okj-sozxona-msg">
+              <span class="okj-sozxona-author">${escapeHtml(m.senderName)}:</span>
+              <span class="okj-sozxona-text">${escapeHtml(m.text)}</span>
+            </div>
+          `
+        )
+        .join("");
+      this.listEl.scrollTop = this.listEl.scrollHeight;
+    }
+
+    _appendMessage(senderName, text, isIncoming = false) {
+      const cleanText = sanitizeMessage(text);
+      if (!cleanText) return;
+      const cleanAuthor = sanitizeName(senderName, "Ishtirokchi");
+
+      this._buildSozxonaDOM();
+      this.messages.push({ senderName: cleanAuthor, text: cleanText });
+      if (this.messages.length > MAX_HISTORY_ITEMS) {
+        this.messages.shift();
+      }
+      this._renderMessages();
+
+      if (isIncoming && !this.chatOpen) {
+        this.unreadCount += 1;
+        this._updateBadge();
+      }
+    }
+
+    sendChatMessage(text) {
+      const cleanText = sanitizeMessage(text);
+      if (!cleanText) return;
+
+      this._appendMessage(this.playerName, cleanText, false);
+
+      if (this.connected && this.channel) {
+        this.channel.send({
+          type: "broadcast",
+          event: "sozxona_msg",
+          payload: {
+            id: this.clientId,
+            senderName: this.playerName,
+            text: cleanText
+          }
+        });
+      }
     }
 
     async _resolveIdentity() {
-  let user = null;
-  try {
-    if (this.sb?.auth?.getSession) {
-      const { data } = await this.sb.auth.getSession();
-      user = data?.session?.user || null;
-    }
-    if (!user && this.sb?.auth?.getUser) {
-      const { data } = await this.sb.auth.getUser();
-      user = data?.user || null;
-    }
-  } catch (_e) {}
+      let user = null;
+      try {
+        if (this.sb?.auth?.getSession) {
+          const { data } = await this.sb.auth.getSession();
+          user = data?.session?.user || null;
+        }
+        if (!user && this.sb?.auth?.getUser) {
+          const { data } = await this.sb.auth.getUser();
+          user = data?.user || null;
+        }
+      } catch (_e) {}
 
-  // Har bir tab/oyna uchun alohida clientId (bitta akkaunt 2 tabda ochilsa ham ko‘rinadi)
-  let tabId = sessionStorage.getItem("okj_mp_tab_id");
-  if (!tabId) {
-    tabId = Math.random().toString(36).slice(2, 9);
-    sessionStorage.setItem("okj_mp_tab_id", tabId);
-  }
-  this.clientId = user?.id ? `${user.id}_${tabId}` : `guest_${tabId}`;
-  this.playerName = extractUserName(user);
-  console.log("[MP] Identifikatsiya:", this.clientId, this.playerName);
-}
+      let tabId = null;
+      try {
+        tabId = sessionStorage.getItem("okj_mp_tab_id");
+        if (!tabId) {
+          tabId = Math.random().toString(36).slice(2, 9);
+          sessionStorage.setItem("okj_mp_tab_id", tabId);
+        }
+      } catch (_e) {
+        tabId = Math.random().toString(36).slice(2, 9);
+      }
+
+      this.clientId = user?.id ? `${user.id}_${tabId}` : `guest_${tabId}`;
+      this.playerName = extractUserName(user);
+    }
 
     _ensureRemote(id, avatarId, playerName) {
-  if (!id || id === this.clientId) return null;
-  const safeName = sanitizeName(playerName, "Ishtirokchi");
-  const safeAvatar = avatarId || "boy-1";
+      if (!id || id === this.clientId) return null;
+      const safeName = sanitizeName(playerName, "Ishtirokchi");
+      const safeAvatar = avatarId || "boy-1";
 
-  let rig = this.remotes.get(id);
-  if (!rig) {
-    rig = createRemotePlayerRig(safeAvatar, safeName);
-    if (this.character?.root) {
-      rig.root.position.copy(this.character.root.position);
-      rig.targetPos.copy(this.character.root.position);
+      let rig = this.remotes.get(id);
+      if (!rig) {
+        rig = createRemotePlayerRig(safeAvatar, safeName);
+        if (this.character?.root) {
+          rig.root.position.copy(this.character.root.position);
+          rig.targetPos.copy(this.character.root.position);
+        }
+        this.scene.add(rig.root);
+        this.remotes.set(id, rig);
+      } else if (rig.avatarId !== safeAvatar) {
+        const oldPos = rig.root.position.clone();
+        const oldTarget = rig.targetPos.clone();
+        const oldRotY = rig.targetRotY;
+        this.scene.remove(rig.root);
+        disposeRemoteRig(rig);
+
+        rig = createRemotePlayerRig(safeAvatar, safeName);
+        rig.root.position.copy(oldPos);
+        rig.targetPos.copy(oldTarget);
+        rig.targetRotY = oldRotY;
+        this.scene.add(rig.root);
+        this.remotes.set(id, rig);
+      } else if (rig.name !== safeName) {
+        rig.name = safeName;
+        rig.root.remove(rig.nameTag);
+        rig.nameTag.material?.map?.dispose();
+        rig.nameTag.material?.dispose();
+        rig.nameTag = createNameTagSprite(safeName);
+        rig.root.add(rig.nameTag);
+      }
+      return rig;
     }
-    this.scene.add(rig.root);
-    this.remotes.set(id, rig);
-    console.log("[MP] Yangi o‘yinchi qo‘shildi:", id, safeName, safeAvatar);
-  } else if (rig.avatarId !== safeAvatar) {
-    const oldPos = rig.root.position.clone();
-    const oldTarget = rig.targetPos.clone();
-    const oldRotY = rig.targetRotY;
-    this.scene.remove(rig.root);
-    disposeRemoteRig(rig);
-
-    rig = createRemotePlayerRig(safeAvatar, safeName);
-    rig.root.position.copy(oldPos);
-    rig.targetPos.copy(oldTarget);
-    rig.targetRotY = oldRotY;
-    this.scene.add(rig.root);
-    this.remotes.set(id, rig);
-    console.log("[MP] Avatar yangilandi:", id, safeAvatar);
-  } else if (rig.name !== safeName) {
-    rig.name = safeName;
-    rig.root.remove(rig.nameTag);
-    rig.nameTag.material?.map?.dispose();
-    rig.nameTag.material?.dispose();
-    rig.nameTag = createNameTagSprite(safeName);
-    rig.root.add(rig.nameTag);
-  }
-  return rig;
-}
 
     _removeRemote(id) {
       const rig = this.remotes.get(id);
@@ -326,6 +687,7 @@ window.OKJMultiplayer = (function () {
     }
 
     async connect() {
+      this._buildSozxonaDOM();
       if (this.connected || !this.sb || typeof this.sb.channel !== "function") return;
       await this._resolveIdentity();
 
@@ -366,6 +728,12 @@ window.OKJMultiplayer = (function () {
         );
         rig.targetRotY = Number(payload.rotY) || 0;
         rig.state = payload.state || "idle";
+      });
+
+      this.channel.on("broadcast", { event: "sozxona_msg" }, ({ payload }) => {
+        if (!payload || !payload.text) return;
+        if (payload.id && payload.id === this.clientId) return;
+        this._appendMessage(payload.senderName || payload.name, payload.text, true);
       });
 
       this.channel.subscribe(async (status) => {
@@ -442,12 +810,17 @@ window.OKJMultiplayer = (function () {
         rig.pelvis.position.y = 0.96 + (isMoving ? Math.abs(Math.cos(rig.animTime * speed)) * 0.04 : 0);
 
         if (this.character?.root) {
-          rig.nameTag.lookAt(this.character.root.position.x, rig.nameTag.getWorldPosition(new THREE.Vector3()).y, this.character.root.position.z);
+          rig.nameTag.lookAt(
+            this.character.root.position.x,
+            rig.nameTag.getWorldPosition(new THREE.Vector3()).y,
+            this.character.root.position.z
+          );
         }
       });
     }
 
     disconnect() {
+      this.setChatOpen(false);
       if (this.channel && this.sb && typeof this.sb.removeChannel === "function") {
         try {
           this.sb.removeChannel(this.channel);
