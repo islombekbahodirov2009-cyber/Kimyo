@@ -28,6 +28,101 @@ const tabsHTML = active => {
 };
 
 
+/* ---------- Manbalar (Darsliklar va Olimpiada) ma'lumotlari ---------- */
+const RESOURCE_ITEMS = [
+  {
+    id: "harvey-tahliliy-kimyo",
+    category: "darsliklar",
+    categoryLabel: "Darsliklar",
+    subject: "Tahliliy kimyo",
+    title: "Devid Harvey. Tahliliy Kimyo",
+    author: "Devid Harvey (David Harvey)",
+    year: 2000,
+    summary: "Tahliliy kimyo asoslari, usullari va amaliy hisob-kitoblari yoritilgan oʻquv qoʻllanma/darslik.",
+    fileName: "AnalChem.pdf",
+    filePath: "manbalar/darsliklar/AnalChem.pdf",
+    format: "PDF",
+    sizeLabel: "~95 MB",
+    sizeBytes: 99614720,
+    license: "CC BY NC-SA",
+    note: "Fayl hajmi katta (~90–100 MB) boʻlgani sababli yuklab olishda internet aloqasi va qurilma xotirasini hisobga oling."
+  }
+];
+
+const RESEARCH_ITEMS = [
+  {
+    id: "plastik-maqola",
+    title: "Plastik",
+    author: "Ashurali oʻgʻli Andijoniy",
+    year: 2026,
+    summary: "Plastik mavzusiga bagʻishlangan ilmiy tadqiqot materiali.",
+    fileName: "Plastik.pdf",
+    filePath: "manbalar/maqolalar/Plastik.pdf",
+    format: "PDF",
+    sizeLabel: "PDF hujjat",
+    sizeBytes: 0,
+    license: "Mualliflik huquqi asosida"
+  }
+];
+
+const RESOURCES_STATE = {
+  section: "all",       // "all" | "darsliklar" | "olimpiada"
+  subject: "all",       // "all" | "Tahliliy kimyo" | "Noorganik kimyo" | "Boshqa"
+  sortBy: "title-asc"   // "title-asc" | "year-desc" | "year-asc" | "author-asc" | "size-desc"
+};
+
+function renderResourceCard(item) {
+  const safeUrl = esc(item.filePath);
+  const safeName = esc(item.fileName);
+  return `<article class="card resource-card">
+    <div class="resource-meta-top">
+      <span class="resource-badge">${esc(item.categoryLabel)}</span>
+      <span class="resource-badge soft">${esc(item.subject)}</span>
+      <span class="muted">${esc(String(item.year))}-yil</span>
+    </div>
+    <h3>${esc(item.title)}</h3>
+    <p class="resource-author"><strong>Muallifi:</strong> ${esc(item.author)}</p>
+    <p>${esc(item.summary)}</p>
+    <div class="resource-specs">
+      <span><strong>Formati:</strong> ${esc(item.format)}</span>
+      <span><strong>Hajmi:</strong> ${esc(item.sizeLabel)}</span>
+      <span><strong>Fayl:</strong> ${safeName}</span>
+      ${item.license ? `<span><strong>Litsenziya:</strong> ${esc(item.license)}</span>` : ""}
+    </div>
+    ${item.note ? `<p class="note">${esc(item.note)}</p>` : ""}
+    <div class="resource-actions">
+      <a class="btn small" href="${safeUrl}" download="${safeName}">Yuklab olish (${esc(item.format)})</a>
+    </div>
+  </article>`;
+}
+
+function getFilteredResources() {
+  const list = RESOURCE_ITEMS.filter(item => {
+    if (RESOURCES_STATE.section !== "all" && item.category !== RESOURCES_STATE.section) {
+      return false;
+    }
+    if (RESOURCES_STATE.subject !== "all" && item.subject !== RESOURCES_STATE.subject) {
+      return false;
+    }
+    return true;
+  });
+
+  const sorted = list.slice();
+  if (RESOURCES_STATE.sortBy === "title-asc") {
+    sorted.sort((a, b) => a.title.localeCompare(b.title, "uz"));
+  } else if (RESOURCES_STATE.sortBy === "year-desc") {
+    sorted.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title, "uz"));
+  } else if (RESOURCES_STATE.sortBy === "year-asc") {
+    sorted.sort((a, b) => a.year - b.year || a.title.localeCompare(b.title, "uz"));
+  } else if (RESOURCES_STATE.sortBy === "author-asc") {
+    sorted.sort((a, b) => a.author.localeCompare(b.author, "uz"));
+  } else if (RESOURCES_STATE.sortBy === "size-desc") {
+    sorted.sort((a, b) => (b.sizeBytes || 0) - (a.sizeBytes || 0));
+  }
+  return sorted;
+}
+
+
 /* ---------- Natijani koʻrsatish ---------- */
 function showResult(res) {
   const out = $("out");
@@ -46,7 +141,7 @@ function showResult(res) {
     `<p class="note">${esc(res.note)}</p></div>` +
     `<button type="button" class="btn sm s" id="cp" data-action="copy">Nusxalash</button>` +
     `<button type="button" class="btn sm s" id="sv" data-action="save">Saqlash</button>` +
-    `<button type="button" class="btn sm s" data-action="recalc">Qayta hisoblash</button>`;
+    `<button type="button" class="btn sm s" id="recalc" data-action="recalc">Qayta hisoblash</button>`;
   out.scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 
@@ -159,6 +254,93 @@ function bfInfo() {
    SAHIFALAR REYESTRI: har biri {render, init, run, change, input}
    ===================================================================== */
 const VIEWS = {};
+
+/* ---- Manbalar (Darsliklar va Olimpiada) ---- */
+VIEWS.resources = {
+  render: () => {
+    const items = getFilteredResources();
+    const sec = RESOURCES_STATE.section;
+    const isAll = sec === "all";
+    const isBooks = sec === "darsliklar";
+    const isOly = sec === "olimpiada";
+
+    return `
+      <div class="resource-controls card">
+        <div class="resource-tabs" role="tablist" aria-label="Manbalar boʻlimlari">
+          <button type="button" class="btn small ${isAll ? "" : "secondary"}" data-res-section="all" aria-pressed="${isAll}">Barchasi</button>
+          <button type="button" class="btn small ${isBooks ? "" : "secondary"}" data-res-section="darsliklar" aria-pressed="${isBooks}">Darsliklar</button>
+          <button type="button" class="btn small ${isOly ? "" : "secondary"}" data-res-section="olimpiada" aria-pressed="${isOly}">Olimpiada</button>
+        </div>
+        <div class="resource-filters">
+          <div>
+            <label for="res-subject">Fan / yoʻnalish boʻyicha</label>
+            <select id="res-subject">
+              <option value="all" ${RESOURCES_STATE.subject === "all" ? "selected" : ""}>Barcha yoʻnalishlar</option>
+              <option value="Tahliliy kimyo" ${RESOURCES_STATE.subject === "Tahliliy kimyo" ? "selected" : ""}>Tahliliy kimyo</option>
+              <option value="Noorganik kimyo" ${RESOURCES_STATE.subject === "Noorganik kimyo" ? "selected" : ""}>Noorganik kimyo</option>
+              <option value="Boshqa" ${RESOURCES_STATE.subject === "Boshqa" ? "selected" : ""}>Boshqa</option>
+            </select>
+          </div>
+          <div>
+            <label for="res-sort">Saralash</label>
+            <select id="res-sort">
+              <option value="title-asc" ${RESOURCES_STATE.sortBy === "title-asc" ? "selected" : ""}>Nomi boʻyicha (A–Z)</option>
+              <option value="year-desc" ${RESOURCES_STATE.sortBy === "year-desc" ? "selected" : ""}>Yili boʻyicha (yangi → eski)</option>
+              <option value="year-asc" ${RESOURCES_STATE.sortBy === "year-asc" ? "selected" : ""}>Yili boʻyicha (eski → yangi)</option>
+              <option value="author-asc" ${RESOURCES_STATE.sortBy === "author-asc" ? "selected" : ""}>Muallif boʻyicha (A–Z)</option>
+              <option value="size-desc" ${RESOURCES_STATE.sortBy === "size-desc" ? "selected" : ""}>Hajmi boʻyicha (katta → kichik)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="resource-list">
+        ${items.length
+          ? items.map(renderResourceCard).join("")
+          : `<div class="empty-state"><h3>Materiallar topilmadi</h3><p>Tanlangan filtr boʻyicha hozircha material mavjud emas.</p></div>`}
+      </div>
+    `;
+  },
+  change: e => {
+    const id = e.target && e.target.id;
+    if (id === "res-subject") {
+      RESOURCES_STATE.subject = e.target.value;
+      if (typeof renderResources === "function") renderResources();
+    } else if (id === "res-sort") {
+      RESOURCES_STATE.sortBy = e.target.value;
+      if (typeof renderResources === "function") renderResources();
+    }
+  }
+};
+
+/* ---- Ilmiy tadqiqotlar ---- */
+VIEWS.research = {
+  render: () => {
+    if (!RESEARCH_ITEMS.length) {
+      return `<div class="empty-state"><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
+    }
+    return `<div class="resource-list">
+      ${RESEARCH_ITEMS.map(item => `
+        <article class="card resource-card">
+          <div class="resource-meta-top">
+            <span class="resource-badge">Ilmiy maqola</span>
+            <span class="muted">${esc(String(item.year))}-yil</span>
+          </div>
+          <h3>${esc(item.title)}</h3>
+          <p class="resource-author"><strong>Muallifi:</strong> ${esc(item.author)}</p>
+          <p>${esc(item.summary)}</p>
+          <div class="resource-specs">
+            <span><strong>Formati:</strong> ${esc(item.format)}</span>
+            <span><strong>Hajmi:</strong> ${esc(item.sizeLabel)}</span>
+            <span><strong>Fayl:</strong> ${esc(item.fileName)}</span>
+          </div>
+          <div class="resource-actions">
+            <a class="btn small" href="${esc(item.filePath)}" download="${esc(item.fileName)}">Yuklab olish (${esc(item.format)})</a>
+          </div>
+        </article>
+      `).join("")}
+    </div>`;
+  }
+};
 
 /* ---- 1. Kislotani aniqlash ---- */
 VIEWS.acid = {
