@@ -3,7 +3,7 @@
 /* ============================================================
    O‘KJ — js/game.js
    Asosiy 3D o‘yin boshqaruvchisi, Fullscreen, Avatar tanlash,
-   boshqaruv va holatni saqlash
+   Multiplayer, boshqaruv va holatni saqlash
    ============================================================ */
 
 window.OKJGame = (function () {
@@ -20,6 +20,7 @@ window.OKJGame = (function () {
   let world = null;
   let character = null;
   let avatarModal = null;
+  let multiplayer = null;
   let questionsManager = null;
   let reportDashboard = null;
   let adventureController = null;
@@ -210,11 +211,20 @@ window.OKJGame = (function () {
     character = new window.OKJCharacter.ChemistryCharacter(scene);
     updateAvatarBadgeUI();
 
+    if (window.OKJMultiplayer?.MultiplayerManager && sb) {
+      multiplayer = new window.OKJMultiplayer.MultiplayerManager({
+        scene,
+        character,
+        sb
+      });
+    }
+
     if (window.OKJCharacter?.AvatarSelectorModal) {
       avatarModal = new window.OKJCharacter.AvatarSelectorModal({
         character,
         onConfirm: () => {
           updateAvatarBadgeUI();
+          multiplayer?.onLocalAvatarChanged();
         }
       });
     }
@@ -306,6 +316,7 @@ window.OKJGame = (function () {
 
       if (e.code === "Space") {
         character?.triggerJump();
+        multiplayer?.broadcastNow(true);
       } else if (k === "e") {
         interactWithNearbyHouse();
       }
@@ -393,6 +404,7 @@ window.OKJGame = (function () {
     document.getElementById("okj-mob-jump")?.addEventListener("click", (e) => {
       e.stopPropagation();
       character?.triggerJump();
+      multiplayer?.broadcastNow(true);
     });
 
     const runBtn = document.getElementById("okj-mob-run");
@@ -435,6 +447,7 @@ window.OKJGame = (function () {
     if (!targetHouse) return;
 
     character.triggerInteract();
+    multiplayer?.broadcastNow(true);
     activeHouseId = targetHouse.id;
     world.setDoorOpen(targetHouse.id, true);
 
@@ -514,6 +527,7 @@ window.OKJGame = (function () {
           );
           world.update(dt);
           world.updateCamera(dt, character.root.position, camYaw, camPitch, camDistance);
+          multiplayer?.update(dt);
 
           nearbyHouse = world.findNearbyHouse(character.root.position, 4.5);
           if (promptEl && promptText) {
@@ -561,6 +575,7 @@ window.OKJGame = (function () {
       if (loader) loader.classList.add("hidden");
     }
 
+    await multiplayer?.connect();
     handleResize();
     _startLoop();
   }
@@ -572,6 +587,7 @@ window.OKJGame = (function () {
       rafId = null;
     }
 
+    multiplayer?.disconnect();
     questionsManager?.close();
     avatarModal?.close();
     saveLocalGameState();
