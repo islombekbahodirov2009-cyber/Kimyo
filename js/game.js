@@ -2,7 +2,8 @@
 
 /* ============================================================
    O‘KJ — js/game.js
-   Asosiy 3D o‘yin boshqaruvchisi, Fullscreen, boshqaruv va holatni saqlash
+   Asosiy 3D o‘yin boshqaruvchisi, Fullscreen, Avatar tanlash,
+   boshqaruv va holatni saqlash
    ============================================================ */
 
 window.OKJGame = (function () {
@@ -18,6 +19,7 @@ window.OKJGame = (function () {
   let renderer = null;
   let world = null;
   let character = null;
+  let avatarModal = null;
   let questionsManager = null;
   let reportDashboard = null;
   let adventureController = null;
@@ -87,6 +89,15 @@ window.OKJGame = (function () {
     if (scoreEl) scoreEl.textContent = String(score);
   }
 
+  function updateAvatarBadgeUI() {
+    const btn = document.getElementById("okj-avatar-btn");
+    if (!btn || !character || !window.OKJCharacter?.AVATAR_PRESETS) return;
+    const preset = window.OKJCharacter.AVATAR_PRESETS.find((a) => a.id === character.currentAvatarId);
+    if (preset) {
+      btn.textContent = `Avatar: ${preset.name}`;
+    }
+  }
+
   function isDaytimeInTashkent() {
     try {
       const parts = new Intl.DateTimeFormat("en-GB", {
@@ -126,6 +137,9 @@ window.OKJGame = (function () {
                 <span>Muhit:</span>
                 <strong id="okj-time-label">Kunduz</strong>
               </div>
+              <button type="button" id="okj-avatar-btn" class="okj-hud-pill" style="cursor:pointer;">
+                Avatar
+              </button>
             </div>
 
             <button type="button" id="okj-exit-game-btn" class="okj-exit-btn">
@@ -178,7 +192,7 @@ window.OKJGame = (function () {
     const width = containerEl.clientWidth || window.innerWidth;
     const height = containerEl.clientHeight || window.innerHeight;
 
-    camera = new THREE.PerspectiveCamera(55, width / Math.max(1, height), 0.1, 220);
+    camera = new THREE.PerspectiveCamera(55, width / Math.max(1, height), 0.1, 240);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -194,6 +208,16 @@ window.OKJGame = (function () {
 
     world = new window.OKJWorld.ChemistryWorld(scene, camera);
     character = new window.OKJCharacter.ChemistryCharacter(scene);
+    updateAvatarBadgeUI();
+
+    if (window.OKJCharacter?.AvatarSelectorModal) {
+      avatarModal = new window.OKJCharacter.AvatarSelectorModal({
+        character,
+        onConfirm: () => {
+          updateAvatarBadgeUI();
+        }
+      });
+    }
 
     if (window.OKJAdventureController?.AdventureController) {
       adventureController = new window.OKJAdventureController.AdventureController({
@@ -248,8 +272,21 @@ window.OKJGame = (function () {
   function _bindInputEvents(containerEl) {
     document.getElementById("okj-exit-game-btn")?.addEventListener("click", exitGame);
 
+    document.getElementById("okj-avatar-btn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      keysDown.clear();
+      joystickVec.x = 0;
+      joystickVec.z = 0;
+      avatarModal?.open();
+    });
+
     window.addEventListener("keydown", (e) => {
       if (!isOpened) return;
+      const avOverlay = document.getElementById("okj-avatar-selector-overlay");
+      if (avOverlay && !avOverlay.classList.contains("hidden")) {
+        if (e.key === "Escape") avatarModal?.close();
+        return;
+      }
       if (adventureController?.active) {
         const handled = adventureController.handleKeyDown(e);
         if (handled) return;
@@ -444,7 +481,10 @@ window.OKJGame = (function () {
       lastFrameTime = now;
 
       const overlay = document.getElementById("okj-question-overlay");
-      const modalOpen = overlay && !overlay.classList.contains("hidden");
+      const avOverlay = document.getElementById("okj-avatar-selector-overlay");
+      const modalOpen =
+        (overlay && !overlay.classList.contains("hidden")) ||
+        (avOverlay && !avOverlay.classList.contains("hidden"));
 
       const moveVec = modalOpen ? { x: 0, z: 0 } : _getCombinedMoveInput();
       const running = !modalOpen && (keysDown.has("shift") || mobileRunActive);
@@ -516,6 +556,7 @@ window.OKJGame = (function () {
     } else {
       restoreLocalGameState();
       updateScoreUI();
+      updateAvatarBadgeUI();
       const loader = document.getElementById("okj-game-loader");
       if (loader) loader.classList.add("hidden");
     }
@@ -532,6 +573,7 @@ window.OKJGame = (function () {
     }
 
     questionsManager?.close();
+    avatarModal?.close();
     saveLocalGameState();
 
     const section = document.getElementById("oyin");
