@@ -254,58 +254,68 @@ window.OKJMultiplayer = (function () {
     }
 
     async _resolveIdentity() {
-      let user = null;
-      try {
-        if (this.sb?.auth?.getSession) {
-          const { data } = await this.sb.auth.getSession();
-          user = data?.session?.user || null;
-        }
-        if (!user && this.sb?.auth?.getUser) {
-          const { data } = await this.sb.auth.getUser();
-          user = data?.user || null;
-        }
-      } catch (_e) {}
-
-      if (user?.id) {
-        this.clientId = user.id;
-      }
-      this.playerName = extractUserName(user);
+  let user = null;
+  try {
+    if (this.sb?.auth?.getSession) {
+      const { data } = await this.sb.auth.getSession();
+      user = data?.session?.user || null;
     }
+    if (!user && this.sb?.auth?.getUser) {
+      const { data } = await this.sb.auth.getUser();
+      user = data?.user || null;
+    }
+  } catch (_e) {}
+
+  // Har bir tab/oyna uchun alohida clientId (bitta akkaunt 2 tabda ochilsa ham ko‘rinadi)
+  let tabId = sessionStorage.getItem("okj_mp_tab_id");
+  if (!tabId) {
+    tabId = Math.random().toString(36).slice(2, 9);
+    sessionStorage.setItem("okj_mp_tab_id", tabId);
+  }
+  this.clientId = user?.id ? `${user.id}_${tabId}` : `guest_${tabId}`;
+  this.playerName = extractUserName(user);
+  console.log("[MP] Identifikatsiya:", this.clientId, this.playerName);
+}
 
     _ensureRemote(id, avatarId, playerName) {
-      if (!id || id === this.clientId) return null;
-      const safeName = sanitizeName(playerName, "Ishtirokchi");
-      const safeAvatar = avatarId || "boy-1";
+  if (!id || id === this.clientId) return null;
+  const safeName = sanitizeName(playerName, "Ishtirokchi");
+  const safeAvatar = avatarId || "boy-1";
 
-      let rig = this.remotes.get(id);
-      if (!rig) {
-        rig = createRemotePlayerRig(safeAvatar, safeName);
-        if (this.character?.root) {
-          rig.root.position.copy(this.character.root.position);
-          rig.targetPos.copy(this.character.root.position);
-        }
-        this.scene.add(rig.root);
-        this.remotes.set(id, rig);
-      } else {
-        if (rig.avatarId !== safeAvatar) {
-          this.scene.remove(rig.root);
-          disposeRemoteRig(rig);
-          rig = createRemotePlayerRig(safeAvatar, safeName);
-          rig.root.position.copy(this.remotes.get(id)?.root?.position || new THREE.Vector3());
-          rig.targetPos.copy(rig.root.position);
-          this.scene.add(rig.root);
-          this.remotes.set(id, rig);
-        } else if (rig.name !== safeName) {
-          rig.name = safeName;
-          rig.root.remove(rig.nameTag);
-          rig.nameTag.material?.map?.dispose();
-          rig.nameTag.material?.dispose();
-          rig.nameTag = createNameTagSprite(safeName);
-          rig.root.add(rig.nameTag);
-        }
-      }
-      return rig;
+  let rig = this.remotes.get(id);
+  if (!rig) {
+    rig = createRemotePlayerRig(safeAvatar, safeName);
+    if (this.character?.root) {
+      rig.root.position.copy(this.character.root.position);
+      rig.targetPos.copy(this.character.root.position);
     }
+    this.scene.add(rig.root);
+    this.remotes.set(id, rig);
+    console.log("[MP] Yangi o‘yinchi qo‘shildi:", id, safeName, safeAvatar);
+  } else if (rig.avatarId !== safeAvatar) {
+    const oldPos = rig.root.position.clone();
+    const oldTarget = rig.targetPos.clone();
+    const oldRotY = rig.targetRotY;
+    this.scene.remove(rig.root);
+    disposeRemoteRig(rig);
+
+    rig = createRemotePlayerRig(safeAvatar, safeName);
+    rig.root.position.copy(oldPos);
+    rig.targetPos.copy(oldTarget);
+    rig.targetRotY = oldRotY;
+    this.scene.add(rig.root);
+    this.remotes.set(id, rig);
+    console.log("[MP] Avatar yangilandi:", id, safeAvatar);
+  } else if (rig.name !== safeName) {
+    rig.name = safeName;
+    rig.root.remove(rig.nameTag);
+    rig.nameTag.material?.map?.dispose();
+    rig.nameTag.material?.dispose();
+    rig.nameTag = createNameTagSprite(safeName);
+    rig.root.add(rig.nameTag);
+  }
+  return rig;
+}
 
     _removeRemote(id) {
       const rig = this.remotes.get(id);
