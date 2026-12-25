@@ -78,7 +78,7 @@ window.OKJCharacter = (function () {
       browTilt: 0.0
     },
 
-    // --- QIZ BOLALAR (4 ta) — ro‘mol, uzun yeng va uzun yopiq libos ---
+    // --- QIZ BOLALAR (4 ta) — ro‘mol, uzun yeng va to‘liq yopiq uzun libos ---
     {
       id: "girl-1",
       gender: "girl",
@@ -191,9 +191,6 @@ window.OKJCharacter = (function () {
     return null;
   }
 
-  /**
-   * Silliq aylanma profil (LatheGeometry) yasash yordamchisi
-   */
   function createLatheFromPoints(pointsXY, material, segments = 28) {
     const pts = pointsXY.map(([r, y]) => new THREE.Vector2(Math.max(0.001, r), y));
     const geo = new THREE.LatheGeometry(pts, segments);
@@ -203,16 +200,12 @@ window.OKJCharacter = (function () {
     return mesh;
   }
 
-  /**
-   * Multfilm ruhidagi ifodali yuz va bosh qismini qurish
-   */
   function buildExpressiveHead(preset, skinMat, hairMat, trimMat) {
     const head = new THREE.Group();
     head.position.set(0, 0.72, 0.02);
 
     const isGirl = preset.gender === "girl";
 
-    // Multfilm uslubidagi yumshoq bosh (biroz yonoq va jag‘ konturi bilan)
     const skull = new THREE.Mesh(
       new THREE.SphereGeometry(0.22, 28, 28),
       skinMat
@@ -222,7 +215,6 @@ window.OKJCharacter = (function () {
     skull.castShadow = true;
     head.add(skull);
 
-    // Yengil yonoq qizarishi (multfilm iliqligi)
     const cheekMat = new THREE.MeshStandardMaterial({
       color: 0xe58e7f,
       roughness: 0.75,
@@ -239,7 +231,6 @@ window.OKJCharacter = (function () {
       head.add(cheek);
     });
 
-    // Quloqlar
     [-0.205, 0.205].forEach((ex, idx) => {
       const ear = new THREE.Mesh(
         new THREE.SphereGeometry(0.045, 14, 14),
@@ -252,7 +243,6 @@ window.OKJCharacter = (function () {
       head.add(ear);
     });
 
-    // Ko‘zlar: oq qismi + rangdor qorachiq + yorqin nuqta (multfilm ko‘rinishi)
     const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
     const irisMat = new THREE.MeshStandardMaterial({
       color: isGirl ? 0x24473a : 0x26384d,
@@ -285,7 +275,6 @@ window.OKJCharacter = (function () {
       glint.position.set(0.008, 0.008, 0.033);
       eyeGroup.add(glint);
 
-      // Yumaloq qosh
       const brow = new THREE.Mesh(
         new THREE.CapsuleGeometry(0.01, 0.052, 6, 10),
         hairMat
@@ -297,7 +286,6 @@ window.OKJCharacter = (function () {
       head.add(eyeGroup);
     });
 
-    // Burun (yumshoq uchi bilan)
     const nose = new THREE.Mesh(
       new THREE.CapsuleGeometry(0.022, 0.036, 8, 12),
       skinMat
@@ -307,7 +295,6 @@ window.OKJCharacter = (function () {
     nose.castShadow = true;
     head.add(nose);
 
-    // Tabassumli og‘iz
     const lipMat = new THREE.MeshStandardMaterial({
       color: isGirl ? 0xc26d66 : 0x9e5b52,
       roughness: 0.55
@@ -321,10 +308,11 @@ window.OKJCharacter = (function () {
     head.add(mouth);
 
     if (isGirl) {
-      // Ro‘mol: boshning orqa, tepa va ikki yonini yopadi; yuzning oldi 100% ochiq
       const hijabMat = new THREE.MeshStandardMaterial({
         color: preset.hijabHex,
-        roughness: 0.72
+        roughness: 0.72,
+        transparent: false,
+        opacity: 1.0
       });
 
       const hijabCap = new THREE.Mesh(
@@ -336,7 +324,6 @@ window.OKJCharacter = (function () {
       hijabCap.castShadow = true;
       head.add(hijabCap);
 
-      // Yon ro‘mol matolari (yuzni to‘smaydi, yonidan tushadi)
       [-0.195, 0.195].forEach((sideX, idx) => {
         const sideDrape = new THREE.Mesh(
           new THREE.CapsuleGeometry(0.042, 0.34, 8, 14),
@@ -348,7 +335,6 @@ window.OKJCharacter = (function () {
         head.add(sideDrape);
       });
 
-      // Orqa tomonga tushgan ro‘mol matosi
       const hijabBack = createLatheFromPoints(
         [
           [0.01, 0.16],
@@ -364,7 +350,6 @@ window.OKJCharacter = (function () {
       hijabBack.rotation.x = 0.14;
       head.add(hijabBack);
 
-      // Tepada ingichka naqshli hoshiya
       const hijabTrimBand = new THREE.Mesh(
         new THREE.TorusGeometry(0.228, 0.012, 10, 28, Math.PI * 1.4),
         trimMat
@@ -374,7 +359,6 @@ window.OKJCharacter = (function () {
       hijabTrimBand.rotation.z = Math.PI * 0.8;
       head.add(hijabTrimBand);
     } else {
-      // O‘g‘il bolalar soch turmaklari (multfilm hajmi bilan)
       if (preset.hairStyle === "short_side") {
         const cap = new THREE.Mesh(
           new THREE.SphereGeometry(0.23, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.54),
@@ -446,7 +430,6 @@ window.OKJCharacter = (function () {
         head.add(wave);
       }
 
-      // Ikkita avatarda aniq ko‘rinadigan ikki xil milliy do‘ppi
       if (preset.headgearType === "chust_doppi") {
         const doppiGroup = new THREE.Group();
         doppiGroup.position.set(0, 0.33, 0.01);
@@ -485,7 +468,6 @@ window.OKJCharacter = (function () {
         trimRing.position.y = 0.025;
         doppiGroup.add(trimRing);
 
-        // Chust do‘ppi tepasidagi 4 ta kashta bodom naqshi
         [[0.08, 0.08], [-0.08, 0.08], [0.08, -0.08], [-0.08, -0.08]].forEach(([mx, mz]) => {
           const motif = new THREE.Mesh(
             new THREE.OctahedronGeometry(0.036, 0),
@@ -548,9 +530,6 @@ window.OKJCharacter = (function () {
     return head;
   }
 
-  /**
-   * 8 ta avatardan birini multfilm uslubida quruvchi funksiya
-   */
   function createAvatarRig(preset) {
     const root = new THREE.Group();
     const parts = {};
@@ -558,11 +537,15 @@ window.OKJCharacter = (function () {
     const skinMat = new THREE.MeshStandardMaterial({
       color: preset.skinHex,
       roughness: 0.7,
-      metalness: 0.02
+      metalness: 0.02,
+      transparent: false,
+      opacity: 1.0
     });
     const hairMat = new THREE.MeshStandardMaterial({
       color: preset.hairHex,
-      roughness: 0.84
+      roughness: 0.84,
+      transparent: false,
+      opacity: 1.0
     });
 
     const isGirl = preset.gender === "girl";
@@ -571,76 +554,94 @@ window.OKJCharacter = (function () {
     const sleeveHex = isGirl ? preset.coatHex : preset.topHex;
     const trimHex = isGirl ? preset.hijabTrimHex : preset.accentHex;
 
+    // Shaffof bo‘lmagan, to‘liq yopiq matolar
     const lowerMat = new THREE.MeshStandardMaterial({
       color: mainClothingHex,
-      roughness: 0.82
+      roughness: 0.84,
+      transparent: false,
+      opacity: 1.0
     });
     const upperMat = new THREE.MeshStandardMaterial({
       color: outerClothingHex,
-      roughness: 0.72
+      roughness: 0.72,
+      transparent: false,
+      opacity: 1.0
     });
     const sleeveMat = new THREE.MeshStandardMaterial({
       color: sleeveHex,
-      roughness: 0.75
+      roughness: 0.75,
+      transparent: false,
+      opacity: 1.0
     });
     const trimMat = new THREE.MeshStandardMaterial({
       color: trimHex,
-      roughness: 0.55
+      roughness: 0.55,
+      transparent: false,
+      opacity: 1.0
     });
     const shoeMat = new THREE.MeshStandardMaterial({
       color: preset.shoeHex,
-      roughness: 0.62
+      roughness: 0.62,
+      transparent: false,
+      opacity: 1.0
     });
 
-    // Pelvis / Bel
     const pelvis = new THREE.Group();
     pelvis.position.set(0, 0.96, 0);
     root.add(pelvis);
     parts.pelvis = pelvis;
 
     const hipMesh = new THREE.Mesh(
-      new THREE.CapsuleGeometry(isGirl ? 0.235 : 0.22, 0.14, 10, 18),
+      new THREE.CapsuleGeometry(isGirl ? 0.24 : 0.22, 0.14, 10, 18),
       lowerMat
     );
     hipMesh.rotation.z = Math.PI / 2;
     hipMesh.castShadow = true;
     pelvis.add(hipMesh);
 
-    // Milliy kamar / belbog‘
     const belt = new THREE.Mesh(
-      new THREE.CylinderGeometry(isGirl ? 0.235 : 0.22, isGirl ? 0.245 : 0.23, 0.08, 24),
+      new THREE.CylinderGeometry(isGirl ? 0.245 : 0.225, isGirl ? 0.255 : 0.235, 0.08, 24),
       trimMat
     );
     belt.position.set(0, 0.08, 0);
     belt.castShadow = true;
     pelvis.add(belt);
 
-    // Qiz bolalar uchun uzun yopiq qishki ko‘ylak (LatheGeometry bilan silliq etak)
+    // Qiz bolalar uchun oyoq va ichki qismlarni butunlay yopuvchi uzun qishki ko‘ylak
     if (isGirl) {
       const longSkirt = createLatheFromPoints(
         [
-          [0.22, 0.02],
-          [0.26, -0.22],
-          [0.33, -0.52],
-          [0.39, -0.78],
-          [0.01, -0.79]
+          [0.01, 0.02],
+          [0.24, 0.02],
+          [0.28, -0.24],
+          [0.36, -0.56],
+          [0.43, -0.86],
+          [0.01, -0.87]
         ],
         lowerMat,
         28
       );
       pelvis.add(longSkirt);
 
+      // Ichki yopiq qoplama (ko‘ylak ostida hech qanday bo‘shliq yoki shaffoflik bo‘lmasligi uchun)
+      const innerModestyCover = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.34, 0.84, 24),
+        lowerMat
+      );
+      innerModestyCover.position.set(0, -0.42, 0);
+      innerModestyCover.castShadow = true;
+      pelvis.add(innerModestyCover);
+
       const hemTrim = new THREE.Mesh(
-        new THREE.TorusGeometry(0.385, 0.022, 12, 32),
+        new THREE.TorusGeometry(0.425, 0.022, 12, 32),
         trimMat
       );
       hemTrim.rotation.x = Math.PI / 2;
-      hemTrim.position.y = -0.77;
+      hemTrim.position.y = -0.85;
       pelvis.add(hemTrim);
       parts.skirt = longSkirt;
     }
 
-    // Torso / Qishki issiq milliy ustki kiyim
     const torso = new THREE.Group();
     torso.position.set(0, 0.1, 0);
     pelvis.add(torso);
@@ -661,7 +662,6 @@ window.OKJCharacter = (function () {
     coatBody.scale.set(1.02, 1.0, 0.88);
     torso.add(coatBody);
 
-    // Old bezak tasmasining milliy hoshiyasi
     const frontPlacket = new THREE.Mesh(
       new THREE.BoxGeometry(0.085, 0.44, 0.04),
       trimMat
@@ -669,7 +669,6 @@ window.OKJCharacter = (function () {
     frontPlacket.position.set(0, 0.28, 0.23);
     torso.add(frontPlacket);
 
-    // Bo‘yin
     const neckMat = isGirl
       ? new THREE.MeshStandardMaterial({ color: preset.hijabHex, roughness: 0.76 })
       : skinMat;
@@ -681,17 +680,15 @@ window.OKJCharacter = (function () {
     neck.castShadow = true;
     torso.add(neck);
 
-    // Bosh va yuz
     const head = buildExpressiveHead(preset, skinMat, hairMat, trimMat);
     torso.add(head);
     parts.head = head;
 
-    // Qo‘llar
     parts.leftArm = createArm(-0.33, 0.51, sleeveMat, trimMat, skinMat);
     parts.rightArm = createArm(0.33, 0.51, sleeveMat, trimMat, skinMat);
     torso.add(parts.leftArm.shoulder, parts.rightArm.shoulder);
 
-    // Oyoqlar
+    // Oyoqlarda shaffof material ishlatilmaydi (qizlarda ham to‘liq yopiq libos/oyoq materiali)
     parts.leftLeg = createLeg(-0.13, -0.02, lowerMat, shoeMat);
     parts.rightLeg = createLeg(0.13, -0.02, lowerMat, shoeMat);
     pelvis.add(parts.leftLeg.hip, parts.rightLeg.hip);
