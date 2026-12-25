@@ -40,12 +40,13 @@ const RESOURCE_ITEMS = [
     year: 2000,
     summary: "Tahliliy kimyo asoslari, usullari va amaliy hisob-kitoblari yoritilgan oʻquv qoʻllanma/darslik.",
     fileName: "AnalChem.pdf",
-    filePath: "manbalar/darsliklar/AnalChem.pdf",
-    format: "PDF",
+    filePath: "https://collection.bccampus.ca/textbook/88UtgKQX/",
+    isExternal: true,
+    format: "PDF (Tashqi manba)",
     sizeLabel: "~95 MB",
     sizeBytes: 99614720,
     license: "CC BY NC-SA",
-    note: "Fayl hajmi katta (~90–100 MB) boʻlgani sababli yuklab olishda internet aloqasi va qurilma xotirasini hisobga oling."
+    note: "Fayl hajmi katta (~90–100 MB) boʻlgani sababli darslik tashqi rasmiy manba (BCcampus) orqali ochiladi."
   }
 ];
 
@@ -74,6 +75,10 @@ const RESOURCES_STATE = {
 function renderResourceCard(item) {
   const safeUrl = esc(item.filePath);
   const safeName = esc(item.fileName);
+  const actionBtn = item.isExternal
+    ? `<a class="btn small" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Manbaga oʻtish / Yuklab olish</a>`
+    : `<a class="btn small" href="${safeUrl}" download="${safeName}">Yuklab olish (${esc(item.format)})</a>`;
+
   return `<article class="card resource-card">
     <div class="resource-meta-top">
       <span class="resource-badge">${esc(item.categoryLabel)}</span>
@@ -91,7 +96,7 @@ function renderResourceCard(item) {
     </div>
     ${item.note ? `<p class="note">${esc(item.note)}</p>` : ""}
     <div class="resource-actions">
-      <a class="btn small" href="${safeUrl}" download="${safeName}">Yuklab olish (${esc(item.format)})</a>
+      ${actionBtn}
     </div>
   </article>`;
 }
