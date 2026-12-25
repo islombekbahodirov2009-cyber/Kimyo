@@ -395,6 +395,84 @@ p {
 }
 
 
+/* ===================== MANBALAR VA ILMIY TADQIQOTLAR ===================== */
+
+.resource-controls {
+  margin-top: 14px;
+}
+
+.resource-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.resource-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.resource-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.resource-card h3 {
+  margin: 10px 0 6px;
+  font-size: 1.2rem;
+}
+
+.resource-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.resource-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.resource-badge.soft {
+  background: var(--soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
+.resource-author {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.resource-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  margin: 10px 0 12px;
+  border-radius: 11px;
+  background: var(--soft);
+  font-size: .86rem;
+}
+
+.resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+
 /* ===================== TUGMALAR ===================== */
 
 .btn {
@@ -835,6 +913,14 @@ th {
 
   .section-card {
     min-height: 125px;
+  }
+
+  .resource-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .resource-tabs .btn {
+    flex: 1 1 auto;
   }
 
   .house-grid {
