@@ -124,6 +124,47 @@ function toggleTheme() {
 }
 
 
+/* ===================== MANBALAR VA ILMIY TADQIQOTLAR ===================== */
+
+function renderResources() {
+  const root = $("resources-root");
+  if (!root || typeof VIEWS === "undefined" || !VIEWS.resources) return;
+
+  root.innerHTML = VIEWS.resources.render();
+}
+
+function renderResearch() {
+  const root = $("research-root");
+  if (!root || typeof VIEWS === "undefined" || !VIEWS.research) return;
+
+  root.innerHTML = VIEWS.research.render();
+}
+
+function initResourcesAndResearch() {
+  renderResources();
+  renderResearch();
+
+  document.addEventListener("click", event => {
+    const sectionBtn = event.target.closest("[data-res-section]");
+    if (!sectionBtn || typeof RESOURCES_STATE === "undefined") return;
+
+    RESOURCES_STATE.section = sectionBtn.dataset.resSection || "all";
+    renderResources();
+  });
+
+  document.addEventListener("change", event => {
+    const target = event.target;
+    if (!target || !target.id) return;
+
+    if (target.id === "res-subject" || target.id === "res-sort") {
+      if (VIEWS && VIEWS.resources && typeof VIEWS.resources.change === "function") {
+        VIEWS.resources.change(event);
+      }
+    }
+  });
+}
+
+
 /* ===================== SAHIFALAR NAVIGATSIYASI ===================== */
 
 function showPage(id) {
@@ -139,6 +180,14 @@ function showPage(id) {
   });
 
   closeMenu();
+
+  if (id === "manbalar") {
+    renderResources();
+  }
+
+  if (id === "ilmiy-tadqiqotlar") {
+    renderResearch();
+  }
 
   if (id === "hisob") {
     updateProfile();
@@ -635,6 +684,7 @@ function initApp() {
   initNavigation();
   initMenu();
   initAuthTabs();
+  initResourcesAndResearch();
   initCalculators();
   initEvents();
   initAuth();
