@@ -56,7 +56,7 @@ const RESEARCH_ITEMS = [
     title: "Plastik",
     author: "Ashurali oʻgʻli Andijoniy",
     year: "2026-yil, 21-dekabr",
-    summary: "Plastik mavzusiga bagʻishlangan ilmiy tadqiqot materiali.",
+    summary: "Plastik va mikroplastikni tushuntiruvchi ilmiy-ommabop maqola.",
     fileName: "Plastik.pdf",
     filePath: "manbalar/maqolalar/Plastik.pdf",
     format: "PDF",
