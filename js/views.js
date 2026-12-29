@@ -55,16 +55,78 @@ const RESEARCH_ITEMS = [
     id: "plastik-maqola",
     title: "Plastik",
     author: "Ashurali oʻgʻli Andijoniy",
-    year: 2026,
+    year: "2026-yil, 21-dekabr",
     summary: "Plastik mavzusiga bagʻishlangan ilmiy tadqiqot materiali.",
     fileName: "Plastik.pdf",
     filePath: "manbalar/maqolalar/Plastik.pdf",
     format: "PDF",
-    sizeLabel: "PDF hujjat",
+    sizeBytes: 0,
+    license: "Mualliflik huquqi asosida"
+  },
+  {
+    id: "ddt-maqola",
+    title: "DDT pestitsidi",
+    author: "Ashurali oʻgʻli Andijoniy",
+    year: "2026-yil, 29-dekabr",
+    summary: "DDT pestitsidining tarixi, nerv impulslari va natriy kanallariga taʼsiri, yogʻda eruvchanligi, Oʻzbekiston tuproqlaridagi qoldiqlari hamda zararsizlantirish usullari haqidagi ilmiy maqola.",
+    fileName: "DDT.pdf",
+    filePath: "manbalar/maqolalar/DDT.pdf",
+    format: "PDF",
     sizeBytes: 0,
     license: "Mualliflik huquqi asosida"
   }
 ];
+
+const RESEARCH_STATE = {
+  order: "latest" // "oldest" ("Avval oldingi") | "latest" ("Avval oxirgi")
+};
+
+function rerenderResearchView() {
+  const host = $("research-list") || $("research-view") || $("view");
+  if (host && VIEWS.research) {
+    if (host.id === "research-list") {
+      const items = getOrderedResearchItems();
+      host.innerHTML = items.map(renderResearchCard).join("");
+    } else if (host.id === "research-view") {
+      host.innerHTML = VIEWS.research.render();
+    } else if (typeof window.renderResearch === "function") {
+      window.renderResearch();
+    }
+  } else if (typeof window.renderResearch === "function") {
+    window.renderResearch();
+  }
+}
+
+function getOrderedResearchItems() {
+  const list = RESEARCH_ITEMS.slice();
+  if (RESEARCH_STATE.order === "oldest") {
+    return list;
+  }
+  return list.reverse();
+}
+
+function renderResearchCard(item) {
+  const yearStr = String(item.year);
+  const yearLabel = yearStr.includes("-yil") ? yearStr : `${yearStr}-yil`;
+  return `
+    <article class="card resource-card">
+      <div class="resource-meta-top">
+        <span class="resource-badge">Ilmiy maqola</span>
+        <span class="muted">${esc(yearLabel)}</span>
+      </div>
+      <h3>${esc(item.title)}</h3>
+      <p class="resource-author"><strong>Muallifi:</strong> ${esc(item.author)}</p>
+      <p>${esc(item.summary)}</p>
+      <div class="resource-specs">
+        <span><strong>Formati:</strong> ${esc(item.format)}</span>
+        <span><strong>Fayl:</strong> ${esc(item.fileName)}</span>
+      </div>
+      <div class="resource-actions">
+        <a class="btn small" href="${esc(item.filePath)}" download="${esc(item.fileName)}">Yuklab olish (${esc(item.format)})</a>
+      </div>
+    </article>
+  `;
+}
 
 const RESOURCES_STATE = {
   section: "all",       // "all" | "darsliklar" | "olimpiada"
@@ -323,27 +385,29 @@ VIEWS.research = {
     if (!RESEARCH_ITEMS.length) {
       return `<div class="empty-state"><h3>Hozirda bu xizmat mavjud emas</h3><p>Ushbu boʻlim tayyorlanmoqda.</p></div>`;
     }
-    return `<div class="resource-list">
-      ${RESEARCH_ITEMS.map(item => `
-        <article class="card resource-card">
-          <div class="resource-meta-top">
-            <span class="resource-badge">Ilmiy maqola</span>
-            <span class="muted">${esc(String(item.year))}-yil</span>
-          </div>
-          <h3>${esc(item.title)}</h3>
-          <p class="resource-author"><strong>Muallifi:</strong> ${esc(item.author)}</p>
-          <p>${esc(item.summary)}</p>
-          <div class="resource-specs">
-            <span><strong>Formati:</strong> ${esc(item.format)}</span>
-            <span><strong>Hajmi:</strong> ${esc(item.sizeLabel)}</span>
-            <span><strong>Fayl:</strong> ${esc(item.fileName)}</span>
-          </div>
-          <div class="resource-actions">
-            <a class="btn small" href="${esc(item.filePath)}" download="${esc(item.fileName)}">Yuklab olish (${esc(item.format)})</a>
-          </div>
-        </article>
-      `).join("")}
-    </div>`;
+    const items = getOrderedResearchItems();
+    const isOldest = RESEARCH_STATE.order === "oldest";
+    const isLatest = RESEARCH_STATE.order === "latest";
+    return `
+      <div class="resource-controls card">
+        <div class="resource-tabs" role="group" aria-label="Maqolalar joylashish tartibi">
+          <button type="button" class="btn small ${isOldest ? "" : "secondary"}" data-research-order="oldest" aria-pressed="${isOldest}">Avval oldingi</button>
+          <button type="button" class="btn small ${isLatest ? "" : "secondary"}" data-research-order="latest" aria-pressed="${isLatest}">Avval oxirgi</button>
+        </div>
+      </div>
+      <div class="resource-list" id="research-list">
+        ${items.map(renderResearchCard).join("")}
+      </div>
+    `;
+  },
+  click: e => {
+    const btn = e.target && e.target.closest && e.target.closest("[data-research-order]");
+    if (!btn) return;
+    const nextOrder = btn.getAttribute("data-research-order");
+    if (nextOrder === "oldest" || nextOrder === "latest") {
+      RESEARCH_STATE.order = nextOrder;
+      rerenderResearchView();
+    }
   }
 };
 
